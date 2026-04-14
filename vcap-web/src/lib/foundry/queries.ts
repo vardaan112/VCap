@@ -1,6 +1,6 @@
 /**
  * TanStack Query keys and stale times for Foundry-backed asset risk data.
- * Uses `@varnicap/sdk` 0.4.0 (see vcap-web/package.json).
+ * Uses `@varnicap/sdk` 0.5.0 (see vcap-web/package.json).
  */
 
 /** Ontology-linked object slices — refresh occasionally; background refresh OK */

@@ -354,16 +354,12 @@ export function useAssetRiskContext(assetId: string): AssetRiskContextValue {
     [aipEnabled, aiQuery.isPending, radarQuery.isPending, suggestedQuery.isPending]
   );
 
-  const loading =
-    foundation.isPending ||
-    (isFoundryFoundation(row) &&
-      (alertsQuery.isPending ||
-        weatherQuery.isPending ||
-        climateQuery.isPending ||
-        geoQuery.isPending ||
-        recommendationsQuery.isPending)) ||
-    (aipEnabled &&
-      (aiQuery.isPending || radarQuery.isPending || suggestedQuery.isPending));
+  /**
+   * Full-page / shell loading: only while the primary asset fetch runs.
+   * Linked ontology slices and AIP functions load in the background; blocking on them
+   * caused indefinite "Loading asset…" when any sub-query hung or was slow.
+   */
+  const loading = foundation.isPending;
 
   const error = useMemo((): string | null => {
     if (row?.kind === "error") return row.message;

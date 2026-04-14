@@ -139,7 +139,8 @@ export function useAssetDetail(assetId: string): UseAssetDetailState {
     }
 
     return {
-      loading: ctx.loading,
+      // Ontology is ready: do not tie the main layout to AIP / link-query pending.
+      loading: false,
       error: ctx.error,
       foundryAsset: ctx.asset,
       isMockFallback: ctx.isMockFallback,
