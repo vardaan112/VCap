@@ -35,6 +35,7 @@ import { ASSETS, type AssetType } from "@/lib/mock-data";
 import { formatCurrency } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useMounted } from "@/hooks/use-mounted";
+import { useRiskOverview } from "@/hooks/useRiskOverview";
 import { ArrowDown, ArrowUp, ArrowUpRight } from "lucide-react";
 
 type SortKey = "name" | "valueUsd" | "pctOfBook" | "type" | "geography";
@@ -47,6 +48,7 @@ function uniq<T>(arr: T[]) {
 
 export function PortfolioView() {
   const mounted = useMounted();
+  const riskOverview = useRiskOverview();
   const [q, setQ] = useState("");
   const [type, setType] = useState<string>(ALL);
   const [geo, setGeo] = useState<string>(ALL);
@@ -145,6 +147,34 @@ export function PortfolioView() {
 
   return (
     <div className="mx-auto flex max-w-[1440px] flex-col gap-6">
+      {riskOverview.enabled && (
+        <PremiumCard className="border-accent/15">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base">Risk spotlight</CardTitle>
+            <p className="text-xs text-muted-foreground">
+              Same ontology snapshot as Risk Intelligence — open an asset for detail
+            </p>
+          </CardHeader>
+          <CardContent className="flex flex-wrap gap-2">
+            {riskOverview.loading ? (
+              <p className="text-xs text-muted-foreground">Loading cross-asset risk…</p>
+            ) : (
+              riskOverview.topRiskyAssets.slice(0, 5).map((a) => (
+                <Button key={a.assetId} variant="outline" size="sm" className="h-8" asChild>
+                  <Link
+                    href={`/portfolio/${a.assetId}`}
+                    className="inline-flex max-w-[240px] items-center gap-2"
+                  >
+                    <span className="truncate">{a.name}</span>
+                    <SeverityBadge severity={a.severity} />
+                  </Link>
+                </Button>
+              ))
+            )}
+          </CardContent>
+        </PremiumCard>
+      )}
+
       <div className="grid gap-6 lg:grid-cols-3">
         <PremiumCard className="lg:col-span-2">
           <CardHeader className="pb-4">

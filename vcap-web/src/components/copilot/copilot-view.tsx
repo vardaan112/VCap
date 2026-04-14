@@ -43,10 +43,10 @@ function mockReply(text: string): Message {
       id: crypto.randomUUID(),
       role: "assistant",
       content:
-        "The highest near-term hurricane exposure is concentrated in Gulf logistics real estate and the Southeast operating company. Together they represent roughly $59M of potentially affected enterprise value under a severe wind + surge scenario. I recommend confirming property insurance towers and named-storm deductibles within 48 hours.",
+        "The highest near-term hurricane exposure is concentrated in Gulf Coast Logistics Park and Bayview Multifamily (Florida Gulf Coast). Together they represent roughly $90M of book value inside the mock advisory cone under a severe wind + surge scenario. I recommend confirming property insurance towers and named-storm deductibles within 48 hours.",
       citations: [
-        { kind: "asset", id: "ast-4", label: "Gulf Logistics Park I" },
-        { kind: "asset", id: "ast-7", label: "Southeast Distribution Co." },
+        { kind: "asset", id: "AST-001", label: "Gulf Coast Logistics Park" },
+        { kind: "asset", id: "AST-002", label: "Bayview Multifamily Portfolio" },
         { kind: "alert", id: "al-1", label: "Gulf Coast storm track" },
       ],
     };
@@ -56,10 +56,10 @@ function mockReply(text: string): Message {
       id: crypto.randomUUID(),
       role: "assistant",
       content:
-        "Southeast Asia instability primarily propagates through your public semiconductor and hardware supply chain sleeve (~$31M linked). The private book is less directly exposed, but export control headlines could compress multiples faster than fundamentals.",
+        "Southeast Asia instability primarily propagates through BluePeak Semiconductors and the Southeast Asia Consumer Fund regional sleeve (~$130M combined). Export control and FX headlines could compress multiples faster than fundamentals.",
       citations: [
-        { kind: "asset", id: "ast-2", label: "NVIDIA Corp (NVDA)" },
-        { kind: "asset", id: "ast-1", label: "Global Equity Alpha (SMA)" },
+        { kind: "asset", id: "AST-005", label: "Southeast Asia Consumer Fund" },
+        { kind: "asset", id: "AST-003", label: "BluePeak Semiconductors" },
         { kind: "alert", id: "al-2", label: "Semiconductor supply — Asia" },
       ],
     };
@@ -69,9 +69,9 @@ function mockReply(text: string): Message {
       id: crypto.randomUUID(),
       role: "assistant",
       content:
-        "This quarter, prioritize: (1) Gulf weather overlap on industrial RE + OpCo, (2) EU AIFMD marketing draft impact on Harborstone VI fundraising narrative, (3) concentration check on top five public names vs IPS caps. I can generate a one-page brief for your investment committee.",
+        "This quarter, prioritize: (1) Gulf weather overlap on logistics + multifamily, (2) EU AIFMD marketing draft impact on Southeast Asia Consumer Fund LP pipeline, (3) concentration check on BluePeak vs IPS caps. I can generate a one-page brief for your investment committee.",
       citations: [
-        { kind: "asset", id: "ast-3", label: "Harborstone Capital Fund VI" },
+        { kind: "asset", id: "AST-005", label: "Southeast Asia Consumer Fund" },
         { kind: "alert", id: "al-3", label: "EU fund marketing rule proposal" },
       ],
     };
@@ -81,10 +81,10 @@ function mockReply(text: string): Message {
       id: crypto.randomUUID(),
       role: "assistant",
       content:
-        "T+0 liquidity (treasury + MMFs) is ~$17.2M against policy minimums in the mock policy file. Locked sleeves (PE + OpCo) dominate illiquidity; nearest actionable windows are T+90 on select real assets. No breach flags in the current ladder view.",
+        "T+2 liquidity sleeves (NorthBridge Treasury Ladder + muni basket + listed REIT) are material versus policy minimums in the mock file. Locked PE and illiquid real assets dominate the long tail; nearest actionable windows are T+90 on select RE. No breach flags in the current ladder view.",
       citations: [
-        { kind: "asset", id: "ast-9", label: "Treasury & MMFs" },
-        { kind: "asset", id: "ast-3", label: "Harborstone Capital Fund VI" },
+        { kind: "asset", id: "AST-006", label: "NorthBridge Treasury Ladder" },
+        { kind: "asset", id: "AST-005", label: "Southeast Asia Consumer Fund" },
       ],
     };
   }
@@ -94,7 +94,7 @@ function mockReply(text: string): Message {
     content:
       "I can connect that question to specific line items once you name a region, sector, or risk channel. Try asking about Gulf weather, Asia supply chains, regulatory drafts, or liquidity — or reference any position from Portfolio.",
     citations: [
-      { kind: "asset", id: "ast-4", label: "Gulf Logistics Park I" },
+      { kind: "asset", id: "AST-001", label: "Gulf Coast Logistics Park" },
       { kind: "alert", id: "rf-1", label: "Tropical system — Gulf" },
     ],
   };

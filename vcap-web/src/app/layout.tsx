@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { DM_Serif_Display, Inter } from "next/font/google";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { QueryClientProvider } from "@/providers/query-client-provider";
 import "./globals.css";
 
 const inter = Inter({
@@ -30,7 +32,9 @@ export default function RootLayout({
       <body
         className={`${inter.variable} ${dmSerif.variable} min-h-screen font-sans antialiased`}
       >
-        {children}
+        <QueryClientProvider>
+          <TooltipProvider delayDuration={200}>{children}</TooltipProvider>
+        </QueryClientProvider>
       </body>
     </html>
   );

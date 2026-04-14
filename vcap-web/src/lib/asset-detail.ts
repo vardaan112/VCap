@@ -22,7 +22,7 @@ export interface AssetDetail extends Asset {
 }
 
 const detailById: Record<string, Omit<AssetDetail, keyof Asset>> = {
-  "ast-4": {
+  "AST-001": {
     radar: [
       { factor: "Weather", score: 92 },
       { factor: "Climate", score: 68 },
@@ -39,10 +39,29 @@ const detailById: Record<string, Omit<AssetDetail, keyof Asset>> = {
       "Review business interruption sublimits vs actual fixed costs.",
     ],
     locationNote:
-      "Primary exposure: Gulf Coast logistics cluster (lat/long on file). Map overlay shows storm track intersecting both pads.",
-    ownership: "Crescent RE Holdings LLC (100%) · Northlake beneficial.",
+      "Primary exposure: Gulf Coast logistics cluster (lat/long on file). Map overlay shows storm track intersecting pads.",
+    ownership: "North Star Family Office PF-001 · industrial sleeve.",
   },
-  "ast-1": {
+  "AST-002": {
+    radar: [
+      { factor: "Weather", score: 78 },
+      { factor: "Climate", score: 55 },
+      { factor: "Liquidity", score: 44 },
+      { factor: "Regulatory", score: 32 },
+      { factor: "Geo / trade", score: 28 },
+      { factor: "Concentration", score: 40 },
+    ],
+    aiExplanation:
+      "Coastal multifamily book with meaningful wind and named-storm exposure. Occupancy has been resilient, but insurance renewal cycles and flood zones could pressure NOI if storm frequency rises. Monitor rent growth vs cap-ex for roof and envelope hardening.",
+    actions: [
+      "Roll up insurance towers and flood coverage across all assets in sleeve.",
+      "Compare modeled surge to FEMA updates post-last season.",
+    ],
+    locationNote:
+      "Florida Gulf Coast concentration; map layers show overlap with latest advisory polygon.",
+    ownership: "North Star Family Office PF-001 · residential sleeve.",
+  },
+  "AST-003": {
     radar: [
       { factor: "Weather", score: 22 },
       { factor: "Climate", score: 35 },
@@ -52,13 +71,13 @@ const detailById: Record<string, Omit<AssetDetail, keyof Asset>> = {
       { factor: "Concentration", score: 55 },
     ],
     aiExplanation:
-      "A diversified global sleeve with elevated sensitivity to Asia-Pacific supply chains via semiconductor and hardware exposure. Liquidity is strong, but headline risk from export controls or regional instability could compress multiples faster than fundamentals warrant.",
+      "Listed semiconductor exposure with elevated sensitivity to Asia-Pacific fabs and export-control headlines. Liquidity is strong, but multiples can re-rate faster than earnings if supply shocks or sanctions tighten.",
     actions: [
-      "Pair public sleeve vs policy caps on single-name and sector.",
-      "Scenario: 10% shock to Asia-linked revenue share for top 5 holdings.",
+      "Pair sleeve vs policy caps on single-name and sector.",
+      "Scenario: 10% shock to Asia-linked revenue share for top contributors.",
     ],
     locationNote: null,
-    ownership: "Northlake Family Trust · SMA custodied at Northern Trust.",
+    ownership: "North Star Family Office PF-001 · PE sleeve.",
   },
 };
 
@@ -110,12 +129,12 @@ export function getTimelineForAsset(assetId: string): AssetAlertEvent[] {
     {
       id: "ev-3",
       date: "Mar 18, 2026",
-      title: "Tenant rent roll update",
+      title: "Rent roll update — Bayview / Gulf sleeve",
       severity: "low",
-      detail: "Occupancy stable at 94%; one renewal pending.",
+      detail: "Occupancy stable; one renewal pending.",
     },
   ];
-  if (assetId === "ast-4" || assetId === "ast-7") {
+  if (assetId === "AST-001" || assetId === "AST-002") {
     return base;
   }
   return [
