@@ -5,12 +5,17 @@ export interface RiskRadarPoint {
   score: number;
 }
 
-export interface AssetAlertEvent {
+/** Normalized row for the Alerts & events card (Foundry alerts + linked signals). */
+export type AssetTimelineSourceType = "alert" | "weather" | "climate" | "geo";
+
+export interface AssetTimelineItem {
   id: string;
-  date: string;
   title: string;
+  description: string;
   severity: RiskSeverity;
-  detail: string;
+  /** Display date; empty when ontology has no usable timestamp */
+  dateLabel: string;
+  sourceType: AssetTimelineSourceType;
 }
 
 export interface AssetDetail extends Asset {
@@ -110,28 +115,32 @@ export function getAssetDetail(asset: Asset): AssetDetail {
   };
 }
 
-export function getTimelineForAsset(assetId: string): AssetAlertEvent[] {
-  const base: AssetAlertEvent[] = [
+/** Demo timeline when Foundry has no object (mock asset detail). */
+export function getTimelineForAsset(assetId: string): AssetTimelineItem[] {
+  const base: AssetTimelineItem[] = [
     {
       id: "ev-1",
-      date: "Mar 27, 2026",
+      dateLabel: "Mar 27, 2026",
       title: "NOAA escalates Gulf disturbance",
+      description: "Track shifted west; monitoring cone expanded.",
       severity: "medium",
-      detail: "Track shifted west; monitoring cone expanded.",
+      sourceType: "weather",
     },
     {
       id: "ev-2",
-      date: "Mar 24, 2026",
+      dateLabel: "Mar 24, 2026",
       title: "Insurance renewal — property schedule",
+      description: "Broker confirms windstorm sublimit unchanged YoY.",
       severity: "low",
-      detail: "Broker confirms windstorm sublimit unchanged YoY.",
+      sourceType: "alert",
     },
     {
       id: "ev-3",
-      date: "Mar 18, 2026",
+      dateLabel: "Mar 18, 2026",
       title: "Rent roll update — Bayview / Gulf sleeve",
+      description: "Occupancy stable; one renewal pending.",
       severity: "low",
-      detail: "Occupancy stable; one renewal pending.",
+      sourceType: "alert",
     },
   ];
   if (assetId === "AST-001" || assetId === "AST-002") {
@@ -140,17 +149,19 @@ export function getTimelineForAsset(assetId: string): AssetAlertEvent[] {
   return [
     {
       id: "ev-a",
-      date: "Mar 26, 2026",
+      dateLabel: "Mar 26, 2026",
       title: "Quarterly risk scan completed",
+      description: "No new policy breaches; watchlist unchanged.",
       severity: "low",
-      detail: "No new policy breaches; watchlist unchanged.",
+      sourceType: "alert",
     },
     {
       id: "ev-b",
-      date: "Mar 12, 2026",
+      dateLabel: "Mar 12, 2026",
       title: "Manager letter — positioning",
+      description: "Slight reduction in Asia supplier exposure.",
       severity: "low",
-      detail: "Slight reduction in Asia supplier exposure.",
+      sourceType: "geo",
     },
   ];
 }

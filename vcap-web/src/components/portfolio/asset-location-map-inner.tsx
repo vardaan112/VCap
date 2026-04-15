@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import {
   Circle,
   MapContainer,
@@ -14,11 +14,8 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { NormalizedLocationContext } from "@/lib/foundry/location-context";
 
-/** Near-global / continental framing — strong contrast with final metro zoom. */
-const INTRO_WIDE_ZOOM = 2.95;
-
-let introAssetId: string | null = null;
-const introCompletedKeys = new Set<string>();
+/** Opening frame: wide regional / continental context before fly-in. */
+const INTRO_WIDE_ZOOM = 2.35;
 
 function MapResizeFix() {
   const map = useMap();
@@ -31,11 +28,11 @@ function MapResizeFix() {
   return null;
 }
 
-/** Final zoom: wider regional / metro context (stay farther out than city block). */
+/** Final zoom: metro / regional context (institutional framing, not street-level). */
 function zoomForContext(ctx: NormalizedLocationContext): number {
-  if (ctx.locationRiskScore > 74) return 4.85;
-  if (ctx.locationRiskScore > 54) return 5.25;
-  return 5.65;
+  if (ctx.locationRiskScore > 74) return 4.25;
+  if (ctx.locationRiskScore > 54) return 4.65;
+  return 5.05;
 }
 
 function prefersReducedMotion(): boolean {
@@ -46,27 +43,20 @@ function prefersReducedMotion(): boolean {
 }
 
 function IntroCamera({
-  assetId,
   lat,
   lng,
   targetZoom,
 }: {
-  assetId: string;
   lat: number;
   lng: number;
   targetZoom: number;
 }) {
   const map = useMap();
+  /** One cinematic pass per component mount (page load / navigation). */
+  const introPlayedRef = useRef(false);
 
   useEffect(() => {
     const center: L.LatLngExpression = [lat, lng];
-    const runKey = `${lat.toFixed(5)}:${lng.toFixed(5)}:${targetZoom}`;
-
-    if (introAssetId !== assetId) {
-      introCompletedKeys.clear();
-      introAssetId = assetId;
-    }
-
     map.invalidateSize();
     const reduced = prefersReducedMotion();
     if (reduced) {
@@ -74,25 +64,24 @@ function IntroCamera({
       return;
     }
 
-    if (introCompletedKeys.has(runKey)) {
+    if (introPlayedRef.current) {
       map.setView(center, targetZoom, { animate: false });
       return;
     }
-    introCompletedKeys.add(runKey);
+    introPlayedRef.current = true;
 
     map.setView(center, INTRO_WIDE_ZOOM, { animate: false });
     const flyId = window.setTimeout(() => {
       map.flyTo(center, targetZoom, {
-        duration: 2.85,
-        easeLinearity: 0.1,
+        duration: 3.15,
+        easeLinearity: 0.18,
       });
-    }, 240);
+    }, 320);
 
     return () => {
       window.clearTimeout(flyId);
-      introCompletedKeys.delete(runKey);
     };
-  }, [assetId, lat, lng, map, targetZoom]);
+  }, [lat, lng, map, targetZoom]);
 
   return null;
 }
@@ -106,12 +95,13 @@ function buildPinIcon(
   return L.divIcon({
     className: "asset-location-pin-wrap",
     html: `<div class="asset-location-pin ${levelClass} ${pulse ? "asset-location-pin--pulse" : ""}" style="--pin-color:${color}" data-risk-level="${riskLevel}">
+      <span class="asset-location-pin__beacon" aria-hidden="true"></span>
       <span class="asset-location-pin__ring"></span>
       <span class="asset-location-pin__outer"></span>
       <span class="asset-location-pin__core"></span>
     </div>`,
-    iconSize: [40, 40],
-    iconAnchor: [20, 20],
+    iconSize: [44, 44],
+    iconAnchor: [22, 22],
   });
 }
 
@@ -133,11 +123,11 @@ export function AssetLocationMapInner({
   const haloInner = ctx.haloRadiusMeters;
 
   return (
-    <div className="location-map-panel relative h-48 w-full overflow-hidden rounded-lg border border-border/60 bg-[#070b10] shadow-[inset_0_1px_0_hsl(168_45%_48%_/_0.06)]">
+    <div className="location-map-panel location-map-panel--cinematic relative min-h-[min(22rem,52vh)] w-full overflow-hidden rounded-xl border border-border/50 bg-[#05080d] shadow-[inset_0_1px_0_hsl(168_42%_52%_/_0.07),0_18px_48px_-12px_rgba(0,0,0,0.55)] ring-1 ring-white/[0.04]">
       <MapContainer
         center={center}
         zoom={INTRO_WIDE_ZOOM}
-        className="z-0 h-full w-full [&_.leaflet-control-attribution]:!border-border/40 [&_.leaflet-control-attribution]:!bg-card/90 [&_.leaflet-control-attribution]:!text-[8px] [&_.leaflet-control-attribution]:!text-muted-foreground/80"
+        className="location-map-leaflet z-0 h-[min(22rem,52vh)] min-h-[min(22rem,52vh)] w-full [&_.leaflet-control-attribution]:!border-border/40 [&_.leaflet-control-attribution]:!bg-card/90 [&_.leaflet-control-attribution]:!text-[8px] [&_.leaflet-control-attribution]:!text-muted-foreground/80"
         scrollWheelZoom={false}
         zoomControl={false}
         attributionControl
@@ -145,12 +135,7 @@ export function AssetLocationMapInner({
         maxZoom={13}
       >
         <MapResizeFix />
-        <IntroCamera
-          assetId={ctx.assetId}
-          lat={lat}
-          lng={lng}
-          targetZoom={targetZoom}
-        />
+        <IntroCamera lat={lat} lng={lng} targetZoom={targetZoom} />
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
           url="https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png"
@@ -198,22 +183,22 @@ export function AssetLocationMapInner({
         <Marker position={center} icon={icon}>
           <Tooltip
             direction="top"
-            offset={[0, -10]}
+            offset={[0, -12]}
             opacity={1}
-            className="!rounded-lg !border !border-accent/25 !bg-card/95 !px-3 !py-2 !text-[11px] !leading-snug !text-foreground !shadow-lg !backdrop-blur-sm"
+            className="!rounded-lg !border !border-accent/30 !bg-card/96 !px-3.5 !py-2.5 !text-[11px] !leading-snug !text-foreground !shadow-[0_12px_40px_-8px_rgba(0,0,0,0.65)] !backdrop-blur-md"
           >
-            <div className="max-w-[240px] space-y-1.5">
-              <p className="font-medium leading-tight text-foreground">
+            <div className="max-w-[248px] space-y-1.5">
+              <p className="font-medium leading-tight tracking-tight text-foreground">
                 {ctx.assetName}
               </p>
-              <p className="text-muted-foreground">{ctx.geography}</p>
-              <p className="text-[10px] leading-snug text-foreground/90">
+              <p className="text-[11px] text-muted-foreground">{ctx.geography}</p>
+              <p className="text-[10px] leading-snug text-foreground/92">
                 {ctx.primaryLinkedSignalSummary}
               </p>
               <p className="text-[10px] leading-snug text-muted-foreground">
                 {ctx.topAlertLabel}
               </p>
-              <p className="border-t border-border/50 pt-1 text-[9px] uppercase tracking-wide text-muted-foreground">
+              <p className="border-t border-border/45 pt-1.5 text-[9px] font-medium uppercase tracking-[0.12em] text-muted-foreground/95">
                 Location risk {ctx.locationRiskScore}/100 ·{" "}
                 {ctx.locationRiskLevel.replace("-", " ")}
               </p>

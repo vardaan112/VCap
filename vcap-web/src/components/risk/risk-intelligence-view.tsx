@@ -22,6 +22,8 @@ import {
 import { formatCurrency } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Compass, Filter } from "lucide-react";
+import { GeographicHeatMap } from "@/components/risk/geographic-heat-map";
+import { buildGeographicHeatmapModel } from "@/lib/geographic-heat-map";
 
 const ALL = "__all__";
 
@@ -37,6 +39,29 @@ export function RiskIntelligenceView() {
       return true;
     });
   }, [severity, horizon]);
+
+  const geoHeat = useMemo(
+    () =>
+      buildGeographicHeatmapModel({
+        enabled: overview.enabled,
+        loading: overview.loading,
+        highRiskGeographies: overview.highRiskGeographies,
+        topRiskyAssets: overview.topRiskyAssets,
+      }),
+    [
+      overview.enabled,
+      overview.loading,
+      overview.highRiskGeographies,
+      overview.topRiskyAssets,
+    ]
+  );
+
+  const geoSubtitle =
+    geoHeat.source === "portfolio"
+      ? "Aggregated from linked asset geographies and alert severity across the book."
+      : geoHeat.source === "blended"
+        ? "Live portfolio signal with reference regions to complete coverage."
+        : "Reference concentration pattern — connect ontology for live geographic aggregation.";
 
   return (
     <div className="mx-auto flex max-w-[1440px] flex-col gap-6">
@@ -244,34 +269,16 @@ export function RiskIntelligenceView() {
       </div>
 
       <PremiumCard>
-        <CardHeader>
+        <CardHeader className="space-y-1.5 pb-2">
           <CardTitle className="text-base">Geographic heat map</CardTitle>
-          <p className="text-xs text-muted-foreground">
-            Placeholder panel — wire mapping provider when backend is available
-          </p>
+          <p className="text-xs leading-relaxed text-muted-foreground">{geoSubtitle}</p>
         </CardHeader>
-        <CardContent>
-          <div className="relative h-[320px] overflow-hidden rounded-xl border border-border/80 map-placeholder-grid bg-gradient-to-b from-muted/30 to-card">
-            <div className="absolute inset-0 opacity-40">
-              <div className="absolute left-[18%] top-[32%] h-24 w-24 rounded-full bg-risk-high/25 blur-2xl" />
-              <div className="absolute left-[42%] top-[48%] h-32 w-32 rounded-full bg-risk-medium/20 blur-3xl" />
-              <div className="absolute right-[22%] top-[38%] h-20 w-20 rounded-full bg-accent/15 blur-2xl" />
-            </div>
-            <div className="absolute bottom-4 left-4 flex flex-wrap gap-3 text-[11px] text-muted-foreground">
-              <span className="flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-risk-high/80" /> High
-              </span>
-              <span className="flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-risk-medium/80" /> Medium
-              </span>
-              <span className="flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-risk-low/80" /> Low
-              </span>
-            </div>
-            <div className="absolute right-4 top-4 rounded-lg border border-border/80 bg-card/90 px-3 py-2 text-xs text-muted-foreground backdrop-blur">
-              Hotspots: Gulf Coast · Taiwan Strait · EU policy
-            </div>
-          </div>
+        <CardContent className="pt-1">
+          <GeographicHeatMap
+            hotspots={geoHeat.hotspots}
+            loading={overview.enabled && overview.loading}
+            source={geoHeat.source}
+          />
         </CardContent>
       </PremiumCard>
     </div>

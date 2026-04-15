@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import type { RiskRadarPoint, AssetAlertEvent } from "@/lib/asset-detail";
+import type { RiskRadarPoint, AssetTimelineItem } from "@/lib/asset-detail";
 import type { RiskSeverity } from "@/lib/mock-data";
 import type { NormalizedLocationContext } from "@/lib/foundry/location-context";
 import { useAssetRiskContext } from "@/hooks/useAssetRiskContext";
@@ -31,7 +31,7 @@ export interface UseAssetDetailState {
   severity: RiskSeverity;
   radar: RiskRadarPoint[];
   locationNote: string | null;
-  alertsTimeline: AssetAlertEvent[];
+  alertsTimeline: AssetTimelineItem[];
   recommendations: FoundryRecommendationVM[];
   /** Ontology + `buildSuggestedActions` merged for the Suggested actions card */
   suggestedActions: NormalizedSuggestedAction[];

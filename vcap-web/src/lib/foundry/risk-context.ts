@@ -24,7 +24,7 @@ import {
   riskRadarPayloadToChart,
   type FoundryRiskRadarPayload,
 } from "@/lib/foundry/buildRiskRadarQuery";
-import type { AssetAlertEvent } from "@/lib/asset-detail";
+import type { AssetTimelineItem } from "@/lib/asset-detail";
 import type { LocationAlertBucket, LocationTopSignal } from "@/lib/foundry/location-context";
 import { alertBucketFromTimeline } from "@/lib/foundry/location-context";
 
@@ -94,6 +94,151 @@ export function normalizeFoundryLinkedList<T>(input: unknown): T[] {
 /** Normalize a fetchPage result’s `.data` field to a safe array. */
 function normalizePageData<T>(page: { data?: unknown }): T[] {
   return normalizeFoundryLinkedList<T>(page.data);
+}
+
+/** Milliseconds for sorting; 0 when no date on the object. */
+function timelineSortMs(d: unknown): number {
+  if (d == null) return 0;
+  try {
+    const dt = d instanceof Date ? d : new Date(String(d));
+    if (Number.isNaN(dt.getTime())) return 0;
+    return dt.getTime();
+  } catch {
+    return 0;
+  }
+}
+
+/**
+ * Display date for timeline rows. Returns "" when missing so the UI can omit the date line
+ * instead of showing an em dash placeholder.
+ */
+function timelineDateLabelDisplay(d: unknown): string {
+  if (d == null) return "";
+  try {
+    const dt = d instanceof Date ? d : new Date(String(d));
+    if (Number.isNaN(dt.getTime())) return "";
+    return dt.toLocaleString(undefined, {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+  } catch {
+    return "";
+  }
+}
+
+/** Map ontology numeric scores (0–100-ish) to UI severity tiers. */
+function numericScoreToRiskSeverity(score: number | undefined): RiskSeverity {
+  if (score == null || !Number.isFinite(Number(score))) return "low";
+  const s = Number(score);
+  if (s >= 70) return "high";
+  if (s >= 40) return "medium";
+  return "low";
+}
+
+type TimelineRow = AssetTimelineItem & { _sortMs: number };
+
+/**
+ * Merges alerts, weather, climate, and geo into one timeline for the Alerts & events card.
+ * Sorted by severity (high → low) then recency. Omits rows with no usable title.
+ */
+export function buildMergedAssetTimeline(
+  alerts: Alerts.OsdkInstance[],
+  weather: WeatherSignals.OsdkInstance[],
+  climate: ClimateRiskUsCounty.OsdkInstance[],
+  geo: GeopoliticalEventSignals.OsdkInstance[]
+): AssetTimelineItem[] {
+  const rows: TimelineRow[] = [];
+
+  for (const a of alerts) {
+    const headline = a.headline?.trim();
+    const alertType = a.alertType?.trim();
+    const title = headline || alertType;
+    if (!title) continue;
+    const impact = a.impactEstimate?.trim();
+    const description = impact || headline || alertType || "";
+    const sev = mapSeverity(a.severity);
+    const d = a.createdAt;
+    rows.push({
+      id: a.alertId,
+      title,
+      description,
+      severity: sev,
+      dateLabel: timelineDateLabelDisplay(d),
+      sourceType: "alert",
+      _sortMs: timelineSortMs(d),
+    });
+  }
+
+  for (const w of weather) {
+    const title = w.hazardType?.trim() || w.summary?.trim();
+    if (!title) continue;
+    const description = [w.region, w.forecastWindow, w.summary]
+      .filter(Boolean)
+      .join(" · ")
+      .trim();
+    const d = w.signalDate;
+    rows.push({
+      id: w.weatherSignalId,
+      title,
+      description,
+      severity: numericScoreToRiskSeverity(w.severityScore),
+      dateLabel: timelineDateLabelDisplay(d),
+      sourceType: "weather",
+      _sortMs: timelineSortMs(d),
+    });
+  }
+
+  for (const c of climate) {
+    const title =
+      c.hazardType?.trim() ||
+      [c.county, c.state].filter(Boolean).join(", ").trim();
+    if (!title) continue;
+    const eal = c.expectedAnnualLossRate;
+    const description = [
+      eal != null && Number.isFinite(Number(eal))
+        ? `Expected annual loss rate: ${eal}`
+        : "",
+      c.socialVulnerability,
+      c.sourceProvider,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    rows.push({
+      id: c.climateRiskId,
+      title,
+      description,
+      severity: numericScoreToRiskSeverity(c.riskIndexScore),
+      dateLabel: "",
+      sourceType: "climate",
+      _sortMs: 0,
+    });
+  }
+
+  for (const g of geo) {
+    const title = g.eventClass?.trim() || g.summary?.trim();
+    if (!title) continue;
+    const description = [g.country, g.lookbackWindow, g.gdeltTheme]
+      .filter(Boolean)
+      .join(" · ");
+    rows.push({
+      id: g.geoSignalId,
+      title,
+      description,
+      severity: numericScoreToRiskSeverity(g.severityScore),
+      dateLabel: "",
+      sourceType: "geo",
+      _sortMs: 0,
+    });
+  }
+
+  rows.sort((a, b) => {
+    const sevCmp = rankSeverity(b.severity) - rankSeverity(a.severity);
+    if (sevCmp !== 0) return sevCmp;
+    return b._sortMs - a._sortMs;
+  });
+
+  return rows.map(({ _sortMs: _m, ...rest }) => rest);
 }
 
 /** Row stored under `["asset", assetId]` */
@@ -553,7 +698,7 @@ export type OntologyDetailSlice = {
   severity: RiskSeverity;
   radarFallback: RiskRadarPoint[];
   locationNote: string | null;
-  alertsTimeline: AssetAlertEvent[];
+  alertsTimeline: AssetTimelineItem[];
   recommendationsVm: FoundryRecommendationVM[];
   weatherSignals: FoundrySignalRow[];
   climateRisks: FoundrySignalRow[];
@@ -606,23 +751,21 @@ export function computeOntologyDetailSlice(
     pctOfBook = (asset.currentValue / portfolio.aum) * 100;
   }
 
+  const mergedTimeline = buildMergedAssetTimeline(
+    alertsSafe,
+    weatherSafe,
+    climateSafe,
+    geoSafe
+  );
+
   let severity: RiskSeverity = "low";
+  for (const ev of mergedTimeline) {
+    severity = maxSeverity(severity, ev.severity);
+  }
+
   let topRisk = asset.sector
     ? `Monitor ${asset.sector.toLowerCase()} exposure`
     : "Review linked alerts";
-
-  const timeline: AssetAlertEvent[] = alertsSafe.map((a) => {
-    const sev = mapSeverity(a.severity);
-    severity = maxSeverity(severity, sev);
-    return {
-      id: a.alertId,
-      date: fmtDate(a.createdAt),
-      title: a.headline ?? a.alertType ?? "Alert",
-      severity: sev,
-      detail:
-        [a.impactEstimate, a.alertType].filter(Boolean).join(" · ") || "—",
-    };
-  });
 
   if (alertsSafe.length) {
     const sorted = [...alertsSafe].sort((x, y) => {
@@ -631,7 +774,10 @@ export function computeOntologyDetailSlice(
       return rankSeverity(sy) - rankSeverity(sx);
     });
     const top = sorted[0];
-    if (top?.headline) topRisk = top.headline;
+    const head = top?.headline?.trim() || top?.alertType?.trim();
+    if (head) topRisk = head;
+  } else if (mergedTimeline.length > 0) {
+    topRisk = mergedTimeline[0].title;
   }
 
   const radarFallback = buildRadar(
@@ -684,7 +830,7 @@ export function computeOntologyDetailSlice(
   );
   const geoMax = geoSafe.reduce((m, o) => Math.max(m, o.severityScore ?? 0), 0);
   const locationTopAlertBucket = alertBucketFromTimeline(
-    timeline.map((e) => e.severity)
+    mergedTimeline.map((e) => e.severity)
   );
 
   return {
@@ -706,7 +852,7 @@ export function computeOntologyDetailSlice(
     severity,
     radarFallback,
     locationNote,
-    alertsTimeline: timeline,
+    alertsTimeline: mergedTimeline,
     recommendationsVm,
     weatherSignals: weatherVm,
     climateRisks: climateVm,

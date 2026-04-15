@@ -251,20 +251,29 @@ export function AssetDetailView({ assetId }: { assetId: string }) {
                 </CardHeader>
                 <CardContent>
                   {detail.alertsTimeline.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">No linked alerts.</p>
+                    <p className="text-sm text-muted-foreground">
+                      No recent alerts or events
+                    </p>
                   ) : (
                     <div className="relative space-y-0 pl-4 before:absolute before:left-[5px] before:top-2 before:h-[calc(100%-16px)] before:w-px before:bg-border">
                       {detail.alertsTimeline.map((ev) => (
                         <div key={ev.id} className="relative pb-8 last:pb-0">
                           <span className="absolute -left-[11px] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-card bg-primary" />
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-xs tabular-nums text-muted-foreground">
-                              {ev.date}
+                            {ev.dateLabel ? (
+                              <span className="text-xs tabular-nums text-muted-foreground">
+                                {ev.dateLabel}
+                              </span>
+                            ) : null}
+                            <span className="rounded border border-border/60 bg-muted/30 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                              {ev.sourceType}
                             </span>
                             <SeverityBadge severity={ev.severity} />
                           </div>
                           <p className="mt-1 text-sm font-medium text-foreground">{ev.title}</p>
-                          <p className="mt-1 text-xs text-muted-foreground">{ev.detail}</p>
+                          {ev.description ? (
+                            <p className="mt-1 text-xs text-muted-foreground">{ev.description}</p>
+                          ) : null}
                         </div>
                       ))}
                     </div>

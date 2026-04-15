@@ -85,6 +85,36 @@
     filter: saturate(0.88) brightness(0.94) contrast(1.02);
   }
 
+  /* Cinematic framing: vignette sits above raster tiles only (z 200), below halos & marker (400+). */
+  .location-map-panel--cinematic .leaflet-tile-pane {
+    position: relative;
+    filter: saturate(0.84) brightness(0.91) contrast(1.04);
+  }
+
+  .location-map-panel--cinematic .leaflet-tile-pane::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    border-radius: inherit;
+    box-shadow:
+      inset 0 0 120px rgba(0, 0, 0, 0.48),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+    background:
+      linear-gradient(
+        to top,
+        hsl(220 18% 8% / 0.72) 0%,
+        hsl(220 18% 8% / 0.18) 42%,
+        transparent 72%
+      ),
+      radial-gradient(
+        ellipse 82% 70% at 50% 44%,
+        transparent 22%,
+        hsl(210 35% 4% / 0.42) 100%
+      );
+  }
+
   .leaflet-container .asset-location-pin-wrap {
     background: transparent;
     border: none;
@@ -92,10 +122,11 @@
 
   .leaflet-container .asset-location-pin {
     position: relative;
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
   }
 
+  .leaflet-container .asset-location-pin__beacon,
   .leaflet-container .asset-location-pin__ring,
   .leaflet-container .asset-location-pin__outer,
   .leaflet-container .asset-location-pin__core {
@@ -104,8 +135,21 @@
     display: block;
   }
 
+  .leaflet-container .asset-location-pin__beacon {
+    inset: -4px;
+    z-index: 0;
+    background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--pin-color) 42%, transparent) 0%,
+      transparent 68%
+    );
+    opacity: 0.65;
+    filter: blur(5px);
+    pointer-events: none;
+  }
+
   .leaflet-container .asset-location-pin__ring {
-    inset: 2px;
+    inset: 3px;
     border: 1px solid color-mix(in srgb, var(--pin-color) 35%, transparent);
     background: radial-gradient(
       circle,
@@ -116,7 +160,7 @@
   }
 
   .leaflet-container .asset-location-pin__outer {
-    inset: 6px;
+    inset: 7px;
     border: 1px solid color-mix(in srgb, var(--pin-color) 55%, hsl(190 40% 96% / 0.2));
     background: color-mix(in srgb, var(--pin-color) 18%, hsl(210 40% 8% / 0.35));
     box-shadow:
@@ -127,7 +171,7 @@
   }
 
   .leaflet-container .asset-location-pin__core {
-    inset: 13px;
+    inset: 15px;
     border-radius: 9999px;
     background: radial-gradient(
       circle at 35% 30%,
@@ -166,12 +210,21 @@
       0 0 52px color-mix(in srgb, var(--pin-color) 32%, transparent);
   }
 
+  .leaflet-container .asset-location-pin--pulse .asset-location-pin__beacon {
+    animation: location-beacon-glow 3.2s ease-in-out infinite;
+  }
+
   .leaflet-container .asset-location-pin--pulse .asset-location-pin__ring {
     animation: location-pin-beacon 3.2s ease-in-out infinite;
   }
 
   .leaflet-container .asset-location-pin--pulse .asset-location-pin__outer {
     animation: location-pin-breathe 3.2s ease-in-out infinite;
+  }
+
+  .leaflet-container .asset-location-pin--risk-high .asset-location-pin__beacon {
+    opacity: 0.78;
+    filter: blur(6px);
   }
 
   .leaflet-container .location-risk-halo-soft {
@@ -249,11 +302,56 @@
     }
   }
 
+  @keyframes location-beacon-glow {
+    0%,
+    100% {
+      opacity: 0.42;
+      transform: scale(0.94);
+    }
+
+    50% {
+      opacity: 0.82;
+      transform: scale(1.08);
+    }
+  }
+
+  @keyframes geo-heat-bloom {
+    0%,
+    100% {
+      opacity: 0.42;
+    }
+
+    50% {
+      opacity: 0.72;
+    }
+  }
+
+  @keyframes geo-heat-shimmer {
+    from {
+      transform: translateX(-22%) skewX(-6deg);
+    }
+
+    to {
+      transform: translateX(22%) skewX(-6deg);
+    }
+  }
+
+  .geo-heat-surface-shimmer {
+    animation: geo-heat-shimmer 22s ease-in-out infinite alternate;
+  }
+
+  .geo-heat-hotspot-bloom {
+    animation: geo-heat-bloom 7s ease-in-out infinite;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .location-map-skeleton-shimmer,
     .leaflet-container .location-risk-halo-pulse,
     .leaflet-container .asset-location-pin--pulse .asset-location-pin__outer,
-    .leaflet-container .asset-location-pin--pulse .asset-location-pin__ring {
+    .leaflet-container .asset-location-pin--pulse .asset-location-pin__ring,
+    .leaflet-container .asset-location-pin--pulse .asset-location-pin__beacon,
+    .geo-heat-surface-shimmer,
+    .geo-heat-hotspot-bloom {
       animation: none !important;
     }
   }
