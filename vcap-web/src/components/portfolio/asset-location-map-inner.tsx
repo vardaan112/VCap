@@ -20,10 +20,13 @@ const INTRO_WIDE_ZOOM = 2.35;
 function MapResizeFix() {
   const map = useMap();
   useEffect(() => {
-    const id = window.setTimeout(() => {
-      map.invalidateSize();
-    }, 120);
-    return () => window.clearTimeout(id);
+    const t1 = window.setTimeout(() => map.invalidateSize(), 120);
+    /** After cinematic flyTo (~3.15s), Leaflet sometimes needs a second invalidate. */
+    const t2 = window.setTimeout(() => map.invalidateSize(), 3600);
+    return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+    };
   }, [map]);
   return null;
 }
@@ -123,11 +126,14 @@ export function AssetLocationMapInner({
   const haloInner = ctx.haloRadiusMeters;
 
   return (
-    <div className="location-map-panel location-map-panel--cinematic relative min-h-[min(22rem,52vh)] w-full overflow-hidden rounded-xl border border-border/50 bg-[#05080d] shadow-[inset_0_1px_0_hsl(168_42%_52%_/_0.07),0_18px_48px_-12px_rgba(0,0,0,0.55)] ring-1 ring-white/[0.04]">
+    <div
+      data-vcap-asset-location-map
+      className="location-map-panel location-map-panel--cinematic relative w-full overflow-hidden rounded-xl border border-border/50 bg-[#05080d] shadow-[inset_0_1px_0_hsl(168_42%_52%_/_0.07),0_18px_48px_-12px_rgba(0,0,0,0.55)] ring-1 ring-white/[0.04]"
+    >
       <MapContainer
         center={center}
         zoom={INTRO_WIDE_ZOOM}
-        className="location-map-leaflet z-0 h-[min(22rem,52vh)] min-h-[min(22rem,52vh)] w-full [&_.leaflet-control-attribution]:!border-border/40 [&_.leaflet-control-attribution]:!bg-card/90 [&_.leaflet-control-attribution]:!text-[8px] [&_.leaflet-control-attribution]:!text-muted-foreground/80"
+        className="location-map-leaflet z-0 w-full [&_.leaflet-control-attribution]:!border-border/40 [&_.leaflet-control-attribution]:!bg-card/90 [&_.leaflet-control-attribution]:!text-[8px] [&_.leaflet-control-attribution]:!text-muted-foreground/80"
         scrollWheelZoom={false}
         zoomControl={false}
         attributionControl

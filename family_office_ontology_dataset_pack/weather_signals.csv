@@ -1,0 +1,6 @@
+weatherSignalId,assetId,signalDate,sourceProvider,country,region,hazardType,severityScore,forecastWindow,temperatureMaxC,precipitationMm,windMaxKph,summary,sourceUrl
+WS-001,AST-001,2026-03-28,NOAA/Open-Meteo,USA,"Houston, Texas",Storm/Flood,91,0-14d,29.4,88.0,74.0,Elevated storm-path and flooding risk near Gulf logistics corridor.,https://api.weather.gov/
+WS-002,AST-002,2026-03-28,NOAA/Open-Meteo,USA,"Miami, Florida",Heavy Rain/Flood,84,0-14d,30.1,72.0,61.0,Heavy rain and surge-sensitive conditions near coastal multifamily holdings.,https://api.weather.gov/
+WS-003,AST-004,2026-03-28,Open-Meteo,USA,"Phoenix, Arizona",Extreme Heat,68,0-14d,39.0,0.0,26.0,Heat-driven stress may raise maintenance and cooling demands.,https://open-meteo.com/en/docs
+WS-004,AST-007,2026-03-28,Open-Meteo,USA,"Fresno County, California",Heat/Drought,76,0-14d,35.7,0.0,21.0,"Hot, dry conditions increase near-term operational stress for water rights assets.",https://open-meteo.com/en/docs
+WS-005,AST-010,2026-03-28,Open-Meteo,Japan,Tokyo,Heat/Power Demand,55,0-14d,27.3,18.0,29.0,Weather-driven power demand may affect data center cooling assumptions.,https://open-meteo.com/en/docs

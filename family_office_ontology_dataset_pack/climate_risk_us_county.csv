@@ -1,0 +1,6 @@
+climateRiskId,assetId,country,state,county,hazardType,riskIndexScore,expectedAnnualLossRate,socialVulnerability,communityResilience,sourceProvider,sourceVersion,sourceUrl
+CR-001,AST-001,USA,Texas,Harris County,Riverine Flooding,88,0.034,Moderate,Moderate,FEMA National Risk Index,v1.20 Dec 2025,https://www.fema.gov/about/openfema/data-sets/national-risk-index-data
+CR-002,AST-002,USA,Florida,Miami-Dade County,Coastal Flooding,93,0.041,Moderate,High,FEMA National Risk Index,v1.20 Dec 2025,https://www.fema.gov/about/openfema/data-sets/national-risk-index-data
+CR-003,AST-004,USA,Arizona,Maricopa County,Heat,67,0.019,Moderate,Moderate,FEMA National Risk Index,v1.20 Dec 2025,https://www.fema.gov/about/openfema/data-sets/national-risk-index-data
+CR-004,AST-007,USA,California,Fresno County,Drought,81,0.028,Moderate,Moderate,FEMA National Risk Index,v1.20 Dec 2025,https://www.fema.gov/about/openfema/data-sets/national-risk-index-data
+CR-005,AST-009,USA,Florida,Monroe County,Coastal Flooding,90,0.031,Low,Moderate,FEMA National Risk Index,v1.20 Dec 2025,https://www.fema.gov/about/openfema/data-sets/national-risk-index-data

@@ -11,7 +11,13 @@ const foundryOrigin = process.env.NEXT_PUBLIC_FOUNDRY_URL?.replace(/\/$/, "") ??
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  transpilePackages: ["@varnicap/sdk", "@osdk/client", "@osdk/oauth"],
+  transpilePackages: [
+    "@varnicap/sdk",
+    "@osdk/client",
+    "@osdk/oauth",
+    "@osdk/foundry",
+    "@osdk/foundry.aipagents",
+  ],
   /**
    * Proxy OSDK / ontology API calls through this app so the browser only talks to
    * same-origin URLs (avoids CORS on direct Foundry fetches). OAuth still uses

@@ -1,4 +1,5 @@
 import type { RiskSeverity } from "@/lib/mock-data";
+import { markerHaloPaletteForLocationLevel } from "@/lib/risk-visual";
 
 export type LocationTopSignal = {
   id: string;
@@ -118,44 +119,6 @@ export function riskLevelFromScore(score: number): LocationRiskLevel {
   return LEVEL_HIGH;
 }
 
-/**
- * Cool institutional palette (teal / cyan / electric blue) — matches radar + app chrome.
- * Intensity scales with risk level; no warm “alert red” as default treatment.
- */
-export function paletteForRiskLevel(level: LocationRiskLevel): {
-  marker: string;
-  haloFill: string;
-  haloStroke: string;
-} {
-  switch (level) {
-    case "low":
-      return {
-        marker: "#6ee7b7",
-        haloFill: "#14532d",
-        haloStroke: "#86efac",
-      };
-    case "medium-low":
-      return {
-        marker: "#2dd4bf",
-        haloFill: "#115e59",
-        haloStroke: "#5eead4",
-      };
-    case "medium-high":
-      return {
-        marker: "#0ea5e9",
-        haloFill: "#0c4a6e",
-        haloStroke: "#7dd3fc",
-      };
-    case "high":
-    default:
-      return {
-        marker: "#06b6d4",
-        haloFill: "#164e63",
-        haloStroke: "#67e8f9",
-      };
-  }
-}
-
 /** Larger / stronger halo for higher scores */
 export function haloRadiusMetersForScore(score: number): number {
   const s = Math.min(100, Math.max(0, score));
@@ -243,7 +206,8 @@ export function normalizeLocationContext(
     topAlertBucket: input.topAlertBucket,
   });
   const locationRiskLevel = riskLevelFromScore(locationRiskScore);
-  const { marker, haloFill, haloStroke } = paletteForRiskLevel(locationRiskLevel);
+  const { marker, haloFill, haloStroke } =
+    markerHaloPaletteForLocationLevel(locationRiskLevel);
   const haloRadiusMeters = haloRadiusMetersForScore(locationRiskScore);
   const haloPulse = locationRiskLevel === "high";
 

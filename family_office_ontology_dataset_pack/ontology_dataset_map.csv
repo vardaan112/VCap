@@ -1,0 +1,11 @@
+datasetFile,backsObjectType,primaryKey,titleField,joinKeys,notes
+portfolios.csv,Portfolio,portfolioId,name,portfolioId -> assets.csv.portfolioId,Core internal book structure
+assets.csv,Asset,assetId,name,assetId -> alerts.csv.assetId; asset_country_exposure.csv.assetId; weather_signals.csv.assetId; climate_risk_us_county.csv.assetId,Core holdings table
+asset_country_exposure.csv,AssetCountryExposure,assetExposureId,country,assetId -> assets.csv.assetId,Lets AI reason over multi-country exposure
+weather_signals.csv,WeatherSignal,weatherSignalId,hazardType,assetId -> assets.csv.assetId,Normalized short-term weather feed
+climate_risk_us_county.csv,ClimateCountyRisk,climateRiskId,county,assetId -> assets.csv.assetId,Normalized FEMA county risk slice for U.S. assets
+governance_country_scores.csv,GovernanceCountryScore,governanceId,country,country -> asset_country_exposure.csv.country; assets.csv.country,Long-term country governance layer
+geopolitical_event_signals.csv,GeopoliticalEventSignal,geoSignalId,country,assetId -> assets.csv.assetId; country -> asset_country_exposure.csv.country,News/event-driven geopolitical layer
+macro_series.csv,MacroSeries,macroSeriesId,seriesName,region -> assets.csv.country,Rates / macro overlay
+alerts.csv,Alert,alertId,headline,assetId -> assets.csv.assetId; portfolioId -> portfolios.csv.portfolioId,User-facing alert layer
+recommendations.csv,Recommendation,recommendationId,title,alertId -> alerts.csv.alertId; assetId -> assets.csv.assetId,Action layer

@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo } from "react";
 import Link from "next/link";
 import { AppShell } from "@/components/layout/app-shell";
 import { PremiumCard } from "@/components/premium/premium-card";
@@ -22,6 +23,7 @@ import {
   Globe2,
   MapPin,
   Network,
+  Sparkles,
 } from "lucide-react";
 import { FoundryRiskSummaryBody } from "@/components/portfolio/foundry-risk-summary";
 
@@ -29,6 +31,14 @@ export function AssetDetailView({ assetId }: { assetId: string }) {
   const detail = useAssetDetail(assetId);
 
   const title = detail.loading && !detail.name ? "Asset" : detail.name || assetId;
+
+  const copilotHref = useMemo(() => {
+    const params = new URLSearchParams();
+    params.set("assetId", assetId);
+    const name = detail.name?.trim();
+    if (name) params.set("assetName", name);
+    return `/copilot?${params.toString()}`;
+  }, [assetId, detail.name]);
 
   return (
     <AppShell title={title}>
@@ -38,6 +48,12 @@ export function AssetDetailView({ assetId }: { assetId: string }) {
             <Link href="/portfolio" className="gap-2">
               <ArrowLeft className="h-4 w-4" />
               Portfolio
+            </Link>
+          </Button>
+          <Button variant="outline" size="sm" className="h-8 gap-1.5 border-accent/25 bg-accent/5" asChild>
+            <Link href={copilotHref}>
+              <Sparkles className="h-3.5 w-3.5 text-accent" />
+              Ask in Copilot
             </Link>
           </Button>
           <span className="text-xs text-muted-foreground">{detail.assetType}</span>
@@ -204,12 +220,15 @@ export function AssetDetailView({ assetId }: { assetId: string }) {
                 </CardHeader>
                 <CardContent className="space-y-4">
                   {detail.locationContext ? (
+                    (() => {
+                      const loc = detail.locationContext;
+                      return (
                     <>
-                      {detail.locationContext.latitude != null &&
-                      detail.locationContext.longitude != null ? (
+                      {loc.latitude != null &&
+                      loc.longitude != null ? (
                         <AssetLocationMap
-                          mapKey={`${assetId}-${detail.locationContext.locationRiskScore}-${detail.locationContext.haloRadiusMeters}`}
-                          context={detail.locationContext}
+                          mapKey={`${assetId}-${loc.locationRiskScore}-${loc.haloRadiusMeters}`}
+                          context={loc}
                         />
                       ) : (
                         <div className="flex h-48 flex-col items-center justify-center gap-2 rounded-lg border border-border/70 bg-muted/15 px-4 text-center">
@@ -221,14 +240,22 @@ export function AssetDetailView({ assetId }: { assetId: string }) {
                         </div>
                       )}
                       <ul className="space-y-1.5 text-xs leading-relaxed text-muted-foreground">
-                        {detail.locationContext.locationSummary.map((line, i) => (
+                        {loc.locationSummary.map((line, i) => (
                           <li key={i} className="flex gap-2">
-                            <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-accent/70" />
+                            <span
+                              className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ring-1 ring-white/10"
+                              style={{
+                                backgroundColor: loc.mapMarkerColor,
+                              }}
+                              title={`Location risk ${loc.locationRiskScore}/100`}
+                            />
                             <span>{line}</span>
                           </li>
                         ))}
                       </ul>
                     </>
+                      );
+                    })()
                   ) : (
                     <p className="text-xs text-muted-foreground">Preparing location…</p>
                   )}

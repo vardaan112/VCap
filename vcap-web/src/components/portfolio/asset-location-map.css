@@ -1,0 +1,258 @@
+/**
+ * Asset detail “Location context” map ONLY.
+ * Imported from asset-location-map.tsx so loading + inner share styles.
+ * Do not reuse these selectors for Geographic heat map or other visuals.
+ *
+ * Regression note: never set position: (anything) on .leaflet-tile-pane — Leaflet requires
+ * .leaflet-pane to stay position:absolute for correct tile sizing.
+ */
+
+[data-vcap-asset-location-map] {
+  display: flex;
+  flex-direction: column;
+  min-height: min(22rem, 52vh);
+}
+
+[data-vcap-asset-location-map] .leaflet-container.location-map-leaflet {
+  flex: 1 1 auto;
+  width: 100% !important;
+  min-height: min(22rem, 52vh);
+  height: min(22rem, 52vh) !important;
+  background: #070b10;
+  font-family: inherit;
+}
+
+[data-vcap-asset-location-map] .leaflet-tile-pane {
+  filter: saturate(0.88) brightness(0.94) contrast(1.02);
+}
+
+/* Vignette on tile layer only — do NOT add position:relative to .leaflet-tile-pane */
+[data-vcap-asset-location-map].location-map-panel--cinematic .leaflet-tile-pane {
+  filter: saturate(0.88) brightness(0.97) contrast(1.03);
+}
+
+[data-vcap-asset-location-map].location-map-panel--cinematic .leaflet-tile-pane::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 72px rgba(0, 0, 0, 0.2),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+  background:
+    linear-gradient(
+      to top,
+      hsl(220 18% 8% / 0.28) 0%,
+      hsl(220 18% 8% / 0.06) 45%,
+      transparent 78%
+    ),
+    radial-gradient(
+      ellipse 82% 70% at 50% 44%,
+      transparent 35%,
+      hsl(210 35% 4% / 0.16) 100%
+    );
+}
+
+[data-vcap-asset-location-map] .leaflet-container .asset-location-pin-wrap {
+  background: transparent;
+  border: none;
+}
+
+[data-vcap-asset-location-map] .leaflet-container .asset-location-pin {
+  position: relative;
+  width: 44px;
+  height: 44px;
+}
+
+[data-vcap-asset-location-map] .leaflet-container .asset-location-pin__beacon,
+[data-vcap-asset-location-map] .leaflet-container .asset-location-pin__ring,
+[data-vcap-asset-location-map] .leaflet-container .asset-location-pin__outer,
+[data-vcap-asset-location-map] .leaflet-container .asset-location-pin__core {
+  position: absolute;
+  border-radius: 9999px;
+  display: block;
+}
+
+[data-vcap-asset-location-map] .leaflet-container .asset-location-pin__beacon {
+  inset: -4px;
+  z-index: 0;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--pin-color) 42%, transparent) 0%,
+    transparent 68%
+  );
+  opacity: 0.65;
+  filter: blur(5px);
+  pointer-events: none;
+}
+
+[data-vcap-asset-location-map] .leaflet-container .asset-location-pin__ring {
+  inset: 3px;
+  border: 1px solid color-mix(in srgb, var(--pin-color) 35%, transparent);
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--pin-color) 22%, transparent) 0%,
+    transparent 70%
+  );
+  opacity: 0.85;
+}
+
+[data-vcap-asset-location-map] .leaflet-container .asset-location-pin__outer {
+  inset: 7px;
+  border: 1px solid color-mix(in srgb, var(--pin-color) 55%, hsl(190 40% 96% / 0.2));
+  background: color-mix(in srgb, var(--pin-color) 18%, hsl(210 40% 8% / 0.35));
+  box-shadow:
+    0 0 0 1px hsl(220 22% 6% / 0.65),
+    0 0 28px color-mix(in srgb, var(--pin-color) 45%, hsl(190 90% 70% / 0.15)),
+    0 0 48px color-mix(in srgb, var(--pin-color) 25%, transparent);
+  filter: saturate(1.08);
+}
+
+[data-vcap-asset-location-map] .leaflet-container .asset-location-pin__core {
+  inset: 15px;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle at 35% 30%,
+    color-mix(in srgb, var(--pin-color) 95%, white 18%),
+    var(--pin-color)
+  );
+  border: 1px solid hsl(190 35% 96% / 0.35);
+  box-shadow:
+    0 0 0 1px hsl(220 20% 5% / 0.75),
+    0 0 18px color-mix(in srgb, var(--pin-color) 55%, hsl(200 100% 85% / 0.12));
+}
+
+[data-vcap-asset-location-map] .leaflet-container .asset-location-pin--risk-low .asset-location-pin__outer {
+  box-shadow:
+    0 0 0 1px hsl(220 22% 6% / 0.6),
+    0 0 22px color-mix(in srgb, var(--pin-color) 38%, transparent);
+}
+
+[data-vcap-asset-location-map] .leaflet-container .asset-location-pin--risk-medium-low .asset-location-pin__outer {
+  box-shadow:
+    0 0 0 1px hsl(220 22% 6% / 0.62),
+    0 0 26px color-mix(in srgb, var(--pin-color) 42%, hsl(175 70% 55% / 0.12));
+}
+
+[data-vcap-asset-location-map] .leaflet-container .asset-location-pin--risk-medium-high .asset-location-pin__outer {
+  box-shadow:
+    0 0 0 1px hsl(220 22% 6% / 0.64),
+    0 0 30px color-mix(in srgb, var(--pin-color) 48%, hsl(200 90% 65% / 0.14));
+}
+
+[data-vcap-asset-location-map] .leaflet-container .asset-location-pin--risk-high .asset-location-pin__outer {
+  box-shadow:
+    0 0 0 1px hsl(220 22% 6% / 0.66),
+    0 0 34px color-mix(in srgb, var(--pin-color) 52%, hsl(195 100% 72% / 0.2)),
+    0 0 52px color-mix(in srgb, var(--pin-color) 32%, transparent);
+}
+
+[data-vcap-asset-location-map] .leaflet-container .asset-location-pin--pulse .asset-location-pin__beacon {
+  animation: vcap-asset-location-beacon-glow 3.2s ease-in-out infinite;
+}
+
+[data-vcap-asset-location-map] .leaflet-container .asset-location-pin--pulse .asset-location-pin__ring {
+  animation: vcap-asset-location-pin-beacon 3.2s ease-in-out infinite;
+}
+
+[data-vcap-asset-location-map] .leaflet-container .asset-location-pin--pulse .asset-location-pin__outer {
+  animation: vcap-asset-location-pin-breathe 3.2s ease-in-out infinite;
+}
+
+[data-vcap-asset-location-map] .leaflet-container .asset-location-pin--risk-high .asset-location-pin__beacon {
+  opacity: 0.78;
+  filter: blur(6px);
+}
+
+[data-vcap-asset-location-map] .leaflet-container .location-risk-halo-soft {
+  filter: blur(0.35px);
+}
+
+[data-vcap-asset-location-map] .leaflet-container .location-risk-halo-pulse {
+  animation: vcap-asset-location-halo-pulse 3.4s ease-in-out infinite;
+}
+
+/* Dynamic import loading state (same module family) */
+.location-map-skeleton-shimmer {
+  background:
+    linear-gradient(
+      105deg,
+      transparent 18%,
+      hsl(168 45% 55% / 0.05) 36%,
+      hsl(190 50% 70% / 0.09) 48%,
+      hsl(200 45% 60% / 0.05) 60%,
+      transparent 78%
+    ),
+    linear-gradient(180deg, hsl(220 14% 12% / 0.88), hsl(220 16% 8% / 0.94));
+  background-size: 220% 100%, 100% 100%;
+  animation: vcap-asset-location-map-shimmer 2.2s ease-in-out infinite;
+}
+
+@keyframes vcap-asset-location-map-shimmer {
+  from {
+    background-position: 120% 0, 0 0;
+  }
+  to {
+    background-position: -20% 0, 0 0;
+  }
+}
+
+@keyframes vcap-asset-location-halo-pulse {
+  0%,
+  100% {
+    fill-opacity: 0.08;
+    stroke-opacity: 0.28;
+  }
+  50% {
+    fill-opacity: 0.2;
+    stroke-opacity: 0.52;
+  }
+}
+
+@keyframes vcap-asset-location-pin-breathe {
+  0%,
+  100% {
+    transform: scale(0.99);
+    opacity: 0.92;
+  }
+  50% {
+    transform: scale(1.015);
+    opacity: 1;
+  }
+}
+
+@keyframes vcap-asset-location-pin-beacon {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.98);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.02);
+  }
+}
+
+@keyframes vcap-asset-location-beacon-glow {
+  0%,
+  100% {
+    opacity: 0.42;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 0.82;
+    transform: scale(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .location-map-skeleton-shimmer,
+  [data-vcap-asset-location-map] .leaflet-container .location-risk-halo-pulse,
+  [data-vcap-asset-location-map] .leaflet-container .asset-location-pin--pulse .asset-location-pin__outer,
+  [data-vcap-asset-location-map] .leaflet-container .asset-location-pin--pulse .asset-location-pin__ring,
+  [data-vcap-asset-location-map] .leaflet-container .asset-location-pin--pulse .asset-location-pin__beacon {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,7 @@
+alertId,assetId,portfolioId,sourceDataset,sourceRecordId,alertType,headline,severity,timeHorizon,status,impactEstimate,createdAt,confidence
+ALT-001,AST-001,PF-001,weather_signals.csv,WS-001,Weather,Elevated storm-path exposure for Gulf Coast Logistics Park,High,Near Term,Open,Potential 2.5%-4.0% NAV downside if storm track persists,2026-03-28,0.86
+ALT-002,AST-002,PF-001,climate_risk_us_county.csv,CR-002,Climate,Flood insurance and capex pressure building in Miami multifamily,High,Long Term,Open,Insurance expense could rise 12%-18% over 3 years,2026-03-28,0.89
+ALT-003,AST-003,PF-001,geopolitical_event_signals.csv,GP-001,Geopolitics,Supply chain disruption watch for BluePeak Semiconductors,High,Mid Term,Open,Revenue slowdown risk if export and logistics constraints tighten,2026-03-28,0.81
+ALT-004,AST-004,PF-002,weather_signals.csv,WS-003,Weather,Heat-driven operating cost pressure for grid storage platform,Medium,Near Term,Open,Maintenance and cooling costs may trend 6%-10% higher,2026-03-28,0.74
+ALT-005,AST-005,PF-002,geopolitical_event_signals.csv,GP-002,Geopolitics,Election volatility may pressure Southeast Asia consumer exposure,Medium,Mid Term,Monitoring,Possible FX and consumer demand volatility over two quarters,2026-03-28,0.67
+ALT-006,AST-006,PF-002,macro_series.csv,MC-002,Macro,Treasury ladder sensitivity to front-end rate repricing,Low,Near Term,Open,Small mark-to-market drawdown possible before maturity roll-down,2026-03-28,0.79

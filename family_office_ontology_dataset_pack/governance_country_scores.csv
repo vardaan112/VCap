@@ -1,0 +1,6 @@
+governanceId,country,countryCode,wgiYear,politicalStabilityIndicator,politicalStabilityNote,politicalStabilityEstimate,politicalStabilityPercentile,governmentEffectivenessEstimate,regulatoryQualityEstimate,sourceProvider,sourceUrl
+GV-001,USA,USA,2024,PV.EST,Use latest WGI estimate/percentile in production,,,,,World Bank WGI,https://databank.worldbank.org/source/worldwide-governance-indicators
+GV-002,Taiwan,TWN,2024,PV.EST,Use latest WGI estimate/percentile in production,,,,,World Bank WGI,https://databank.worldbank.org/source/worldwide-governance-indicators
+GV-003,Singapore,SGP,2024,PV.EST,Use latest WGI estimate/percentile in production,,,,,World Bank WGI,https://databank.worldbank.org/source/worldwide-governance-indicators
+GV-004,Japan,JPN,2024,PV.EST,Use latest WGI estimate/percentile in production,,,,,World Bank WGI,https://databank.worldbank.org/source/worldwide-governance-indicators
+GV-005,United Kingdom,GBR,2024,PV.EST,Use latest WGI estimate/percentile in production,,,,,World Bank WGI,https://databank.worldbank.org/source/worldwide-governance-indicators

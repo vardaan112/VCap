@@ -1,0 +1,11 @@
+assetId,portfolioId,name,assetType,sector,geography,country,stateOrRegion,currentValue,currency,liquidityBucket,exposureScore,latitude,longitude,lastUpdated
+AST-001,PF-001,Gulf Coast Logistics Park,Real Estate,Industrial,"Houston, Texas, USA",USA,Texas,42000000,USD,Locked 3-5Y,84,29.7604,-95.3698,2026-03-28
+AST-002,PF-001,Bayview Multifamily Portfolio,Real Estate,Residential,"Miami, Florida, USA",USA,Florida,36500000,USD,Locked 3-5Y,88,25.7617,-80.1918,2026-03-28
+AST-003,PF-001,BluePeak Semiconductors,Private Equity,Semiconductors,"Hsinchu, Taiwan",Taiwan,Hsinchu,28000000,USD,Locked 5Y+,79,24.8138,120.9675,2026-03-28
+AST-004,PF-002,Apex Grid Storage Holdings,Operating Business,Energy Storage,"Phoenix, Arizona, USA",USA,Arizona,22000000,USD,Locked 5Y+,67,33.4484,-112.074,2026-03-28
+AST-005,PF-002,Southeast Asia Consumer Fund,Private Equity Fund,Consumer,Singapore,Singapore,Singapore,17500000,USD,Locked 5Y+,61,1.3521,103.8198,2026-03-28
+AST-006,PF-002,NorthBridge Treasury Ladder,Fixed Income,Government Bonds,United States,USA,National,31000000,USD,T+3,21,38.9072,-77.0369,2026-03-28
+AST-007,PF-003,Sierra Water Rights Partnership,Alternative Asset,Water,"Fresno County, California, USA",USA,California,12800000,USD,Locked 5Y+,73,36.7378,-119.7871,2026-03-28
+AST-008,PF-003,Atlantic Wind Infrastructure REIT,Public Equity,Renewable Infrastructure,"New York, New York, USA",USA,New York,9400000,USD,T+2,42,40.7128,-74.006,2026-03-28
+AST-009,PF-003,Harbor Municipal Bond Basket,Fixed Income,Municipal Bonds,"Florida Coastal Counties, USA",USA,Florida,21400000,USD,T+2,64,27.6648,-81.5158,2026-03-28
+AST-010,PF-001,Pacific Data Centers Fund,Infrastructure Fund,Digital Infrastructure,"Tokyo, Japan",Japan,Tokyo,19600000,USD,Locked 3-5Y,58,35.6762,139.6503,2026-03-28

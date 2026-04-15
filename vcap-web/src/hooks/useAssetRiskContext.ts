@@ -17,8 +17,10 @@ import {
 import {
   type AssetFoundationRow,
   type AssetRiskRadarBundle,
+  type MergedActionItem,
   type NormalizedSuggestedAction,
   type OntologyDetailSlice,
+  buildMergedActionItemsForAsset,
   computeOntologyDetailSlice,
   loadAssetFoundation,
   loadAlertsForAsset,
@@ -26,7 +28,7 @@ import {
   loadGeoForAsset,
   loadRecommendationsForAlerts,
   loadWeatherForAsset,
-  mergeSuggestedActionsForUi,
+  mergedActionItemToNormalized,
   mockDetailSlice,
   executeAiSummary,
   executeRiskRadar,
@@ -56,6 +58,9 @@ export interface AssetRiskContextValue {
   locationContext: NormalizedLocationContext | null;
   alerts: Alerts.OsdkInstance[];
   recommendations: Recommendations.OsdkInstance[];
+  /** Open recommendations, generated actions, or derived attention — single model */
+  mergedActionItems: MergedActionItem[];
+  requiresAction: boolean;
   suggestedActions: NormalizedSuggestedAction[];
   aiSummary: string | null;
   ontology: OntologyDetailSlice | null;
@@ -274,30 +279,49 @@ export function useAssetRiskContext(assetId: string): AssetRiskContextValue {
     };
   }, [aipEnabled, radarBundle, ontologySlice?.radarFallback]);
 
-  const suggestedActions = useMemo((): NormalizedSuggestedAction[] => {
+  const mergedActionItems = useMemo((): MergedActionItem[] => {
     if (!ontologySlice) return [];
     if (row?.kind === "mock") {
       return ontologySlice.recommendationsVm.map((r) => ({
         id: r.id,
+        assetId,
+        assetName: ontologySlice.name,
         title: r.title,
         actionText: r.actionText,
         priority: r.priority ?? "—",
         rationale: "",
         sourceType: "mock",
+        status: "illustrative",
+        origin: "generated",
       }));
     }
     if (row?.kind !== "foundry" || !foundryAsset) {
-      return mergeSuggestedActionsForUi([], null, assetId);
+      return [];
     }
-    return mergeSuggestedActionsForUi(recommendations, suggestedRaw, assetId);
+    return buildMergedActionItemsForAsset({
+      assetId,
+      assetName: ontologySlice.name,
+      recommendations,
+      aipRaw: suggestedRaw,
+      alerts,
+    });
   }, [
     ontologySlice,
     row,
     foundryAsset,
+    assetId,
     recommendations,
     suggestedRaw,
-    assetId,
+    alerts,
   ]);
+
+  const requiresAction = mergedActionItems.length > 0;
+
+  const suggestedActions = useMemo(
+    (): NormalizedSuggestedAction[] =>
+      mergedActionItems.map(mergedActionItemToNormalized),
+    [mergedActionItems]
+  );
 
   const locationContext = useMemo((): NormalizedLocationContext | null => {
     if (!ontologySlice || foundation.isLoading) return null;
@@ -355,11 +379,12 @@ export function useAssetRiskContext(assetId: string): AssetRiskContextValue {
   );
 
   /**
-   * Full-page / shell loading: only while the primary asset fetch runs.
-   * Linked ontology slices and AIP functions load in the background; blocking on them
-   * caused indefinite "Loading asset…" when any sub-query hung or was slow.
+   * Full-page / shell loading: only on the *first* foundation fetch for this key.
+   * Use `isLoading` (not `isPending`): with cached data, `isPending` is false while
+   * background refetch runs — `isPending` alone made revisits look stuck on "Loading asset…".
+   * Linked ontology slices and AIP still load in the background.
    */
-  const loading = foundation.isPending;
+  const loading = foundation.isLoading;
 
   const error = useMemo((): string | null => {
     if (row?.kind === "error") return row.message;
@@ -394,6 +419,8 @@ export function useAssetRiskContext(assetId: string): AssetRiskContextValue {
     locationContext,
     alerts,
     recommendations,
+    mergedActionItems,
+    requiresAction,
     suggestedActions,
     aiSummary,
     ontology: ontologySlice,

@@ -121,7 +121,9 @@ export function RiskIntelligenceView() {
           <PremiumCard>
             <CardHeader className="pb-2">
               <CardTitle className="text-base">Assets requiring action</CardTitle>
-              <p className="text-xs text-muted-foreground">Linked recommendations</p>
+              <p className="text-xs text-muted-foreground">
+                Open recommendations, generated actions, or high-severity attention
+              </p>
             </CardHeader>
             <CardContent className="space-y-2">
               {overview.assetsRequiringAction.map((a) => (
@@ -131,14 +133,22 @@ export function RiskIntelligenceView() {
                   className="block rounded-md border border-border/50 bg-muted/10 px-3 py-2 text-sm transition-colors hover:bg-muted/25"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="min-w-0 truncate font-medium">{a.name}</span>
+                    <span className="min-w-0 truncate font-medium">{a.assetName}</span>
                     <SeverityBadge severity={a.severity} />
                   </div>
-                  <p className="mt-1 text-[11px] text-muted-foreground">{a.topRisk}</p>
+                  <p className="mt-1 line-clamp-2 text-xs font-medium text-foreground/95">
+                    {a.primary.title}
+                  </p>
+                  <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-muted-foreground">
+                    <span className="tabular-nums">{a.primary.priority}</span>
+                    {a.primary.rationale ? (
+                      <span className="line-clamp-1">{a.primary.rationale}</span>
+                    ) : null}
+                  </div>
                 </Link>
               ))}
               {overview.assetsRequiringAction.length === 0 && (
-                <p className="text-xs text-muted-foreground">No open recommendations.</p>
+                <p className="text-xs text-muted-foreground">No assets requiring action right now.</p>
               )}
             </CardContent>
           </PremiumCard>

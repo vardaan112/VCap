@@ -4,16 +4,20 @@ import { useMemo } from "react";
 import { useQueries, useQueryClient } from "@tanstack/react-query";
 import {
   assetRiskQueryKeys,
+  STALE_AIP_MS,
   STALE_ONTOLOGY_MS,
 } from "@/lib/foundry/queries";
 import type { Alerts } from "@varnicap/sdk";
 import {
+  buildMergedActionItemsForAsset,
+  executeSuggestedActions,
   loadAssetFoundation,
   loadAlertsForAsset,
   loadRecommendationsForAlerts,
   fmtDate,
   mapSeverity,
   normalizeFoundryLinkedList,
+  type MergedActionItem,
 } from "@/lib/foundry/risk-context";
 import { isFoundryConfigured } from "@/lib/foundry/config";
 import { ASSETS } from "@/lib/mock-data";
@@ -45,6 +49,16 @@ export type RiskOverviewGeoRow = {
   geography: string;
   assetCount: number;
   maxSeverity: RiskSeverity;
+};
+
+/** One portfolio row: primary action + full merged list for the asset */
+export type RiskOverviewActionRow = {
+  assetId: string;
+  assetName: string;
+  severity: RiskSeverity;
+  geography: string;
+  primary: MergedActionItem;
+  mergedActionItems: MergedActionItem[];
 };
 
 /**
@@ -97,9 +111,27 @@ export function useRiskOverview() {
     })),
   });
 
+  const suggestedQueries = useQueries({
+    queries: assetIds.map((id) => ({
+      queryKey: assetRiskQueryKeys.suggestedActions(id),
+      queryFn: async () => {
+        const row = await queryClient.ensureQueryData({
+          queryKey: assetRiskQueryKeys.asset(id),
+          queryFn: () => loadAssetFoundation(id),
+        });
+        if (row.kind !== "foundry" || !row.asset) return null;
+        return executeSuggestedActions(row.asset);
+      },
+      staleTime: STALE_AIP_MS,
+      enabled,
+    })),
+  });
+
   const loading =
     enabled &&
-    (alertQueries.some((q) => q.isPending) || recQueries.some((q) => q.isPending));
+    (alertQueries.some((q) => q.isPending) ||
+      recQueries.some((q) => q.isPending) ||
+      suggestedQueries.some((q) => q.isPending));
 
   const topRiskyAssets = useMemo((): RiskOverviewAssetRow[] => {
     const rows: RiskOverviewAssetRow[] = [];
@@ -166,42 +198,45 @@ export function useRiskOverview() {
       .slice(0, 12);
   }, [assetIds, alertQueries]);
 
-  const assetsRequiringAction = useMemo((): RiskOverviewAssetRow[] => {
-    const rows: RiskOverviewAssetRow[] = [];
+  const assetsRequiringAction = useMemo((): RiskOverviewActionRow[] => {
+    if (!enabled) return [];
+    const rows: RiskOverviewActionRow[] = [];
+    const rank: Record<RiskSeverity, number> = { high: 2, medium: 1, low: 0 };
     for (let i = 0; i < assetIds.length; i++) {
       const id = assetIds[i];
-      const recs = recQueries[i]?.data ?? [];
-      if (recs.length === 0) continue;
       const mock = ASSETS.find((a) => a.id === id);
       if (!mock) continue;
       const aq = alertQueries[i]?.data;
-      if (!aq || aq.kind !== "foundry" || !aq.asset) {
-        rows.push({
-          assetId: id,
-          name: mock.name,
-          severity: mock.severity,
-          geography: mock.geography,
-          topRisk: `${recs.length} recommendation(s)`,
-        });
-        continue;
-      }
+      if (!aq || aq.kind !== "foundry" || !aq.asset) continue;
+      const recs = recQueries[i]?.data ?? [];
+      const aipRaw = suggestedQueries[i]?.data ?? undefined;
+      const alertRows = normalizeFoundryLinkedList<Alerts.OsdkInstance>(aq.alerts);
       let sev: RiskSeverity = "low";
-      const alertRows = normalizeFoundryLinkedList<Alerts.OsdkInstance>(
-        aq.alerts
-      );
       for (const al of alertRows) {
         sev = maxSev(sev, mapSeverity(al.severity));
       }
+      const name = aq.asset.name ?? mock.name;
+      const merged = buildMergedActionItemsForAsset({
+        assetId: id,
+        assetName: name,
+        recommendations: recs,
+        aipRaw,
+        alerts: alertRows,
+      });
+      if (merged.length === 0) continue;
       rows.push({
         assetId: id,
-        name: aq.asset.name ?? mock.name,
+        assetName: name,
         severity: sev,
         geography: aq.asset.geography ?? mock.geography,
-        topRisk: `${recs.length} linked recommendation(s)`,
+        primary: merged[0],
+        mergedActionItems: merged,
       });
     }
-    return rows.slice(0, 8);
-  }, [assetIds, alertQueries, recQueries]);
+    return [...rows]
+      .sort((a, b) => rank[b.severity] - rank[a.severity])
+      .slice(0, 8);
+  }, [enabled, assetIds, alertQueries, recQueries, suggestedQueries]);
 
   const highRiskGeographies = useMemo((): RiskOverviewGeoRow[] => {
     const m = new Map<string, { count: number; max: RiskSeverity }>();

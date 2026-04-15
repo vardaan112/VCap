@@ -1,0 +1,7 @@
+recommendationId,alertId,assetId,title,actionText,priority,status,owner,createdAt
+REC-001,ALT-001,AST-001,Review storm insurance and vendor continuity plan,"Confirm insurance coverage, tenant communications, and site-level contingency plans within 48 hours.",High,Not Started,Real Assets Team,2026-03-28
+REC-002,ALT-002,AST-002,Model flood capex and insurance scenarios,"Run 3-year downside cases for insurance cost growth, resilience capex, and exit cap rate sensitivity.",High,In Progress,Portfolio Strategy,2026-03-28
+REC-003,ALT-003,AST-003,Assess supply chain concentration,"Map suppliers, export dependencies, and alternate manufacturing contingencies.",High,Not Started,Private Equity Team,2026-03-28
+REC-004,ALT-004,AST-004,Update heat stress maintenance assumptions,Refresh opex assumptions and degradation schedules under hotter summers.,Medium,Not Started,Operating Partners,2026-03-28
+REC-005,ALT-005,AST-005,Monitor election and FX exposure,Track policy calendars and currency hedging policy for portfolio companies.,Medium,In Progress,Investment Team,2026-03-28
+REC-006,ALT-006,AST-006,Hold and monitor ladder duration,Review maturity profile and reinvestment assumptions if front-end rate volatility persists.,Low,Complete,Treasury Team,2026-03-28

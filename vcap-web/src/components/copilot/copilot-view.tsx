@@ -1,7 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
-import Link from "next/link";
+import { useMemo, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { PremiumCard } from "@/components/premium/premium-card";
 import { CardContent } from "@/components/ui/card";
@@ -10,120 +9,61 @@ import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { COPILOT_SUGGESTED } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
-import { Send, Sparkles, FileText, Bell } from "lucide-react";
+import { MessageSquarePlus, Send, Sparkles } from "lucide-react";
+import { useCopilotAgent, type CopilotAgentMessage } from "@/hooks/useCopilotAgent";
+import { getAipAgentRid } from "@/lib/foundry/config";
+import type { CopilotPageContext } from "@/lib/foundry/agent";
 
-type Role = "user" | "assistant";
+const WELCOME_CONFIGURED =
+  "Good afternoon. I'm connected to your published AIP agent. Ask about exposures, regions, alerts, or what to review — or tap a suggested prompt.";
 
-interface Citation {
-  kind: "asset" | "alert";
-  id: string;
-  label: string;
-}
+const WELCOME_UNCONFIGURED =
+  "Set NEXT_PUBLIC_AIP_AGENT_RID in your environment to enable the live Palantir AIP agent. Foundry sign-in is required.";
 
-interface Message {
-  id: string;
-  role: Role;
-  content: string;
-  citations?: Citation[];
-}
+export function CopilotView({ pageContext }: { pageContext?: CopilotPageContext }) {
+  const agentRid = getAipAgentRid();
+  const agent = useCopilotAgent({ agentRid, pageContext });
 
-const seed: Message[] = [
-  {
-    id: "m0",
-    role: "assistant",
-    content:
-      "Good afternoon. I am ready to reason across your consolidated book — exposures, alerts, and scenarios are loaded from the mock dataset. Ask in plain English or tap a suggested prompt.",
-  },
-];
-
-function mockReply(text: string): Message {
-  const lower = text.toLowerCase();
-  if (lower.includes("hurricane")) {
-    return {
-      id: crypto.randomUUID(),
-      role: "assistant",
-      content:
-        "The highest near-term hurricane exposure is concentrated in Gulf Coast Logistics Park and Bayview Multifamily (Florida Gulf Coast). Together they represent roughly $90M of book value inside the mock advisory cone under a severe wind + surge scenario. I recommend confirming property insurance towers and named-storm deductibles within 48 hours.",
-      citations: [
-        { kind: "asset", id: "AST-001", label: "Gulf Coast Logistics Park" },
-        { kind: "asset", id: "AST-002", label: "Bayview Multifamily Portfolio" },
-        { kind: "alert", id: "al-1", label: "Gulf Coast storm track" },
-      ],
-    };
-  }
-  if (lower.includes("southeast asia") || lower.includes("asia")) {
-    return {
-      id: crypto.randomUUID(),
-      role: "assistant",
-      content:
-        "Southeast Asia instability primarily propagates through BluePeak Semiconductors and the Southeast Asia Consumer Fund regional sleeve (~$130M combined). Export control and FX headlines could compress multiples faster than fundamentals.",
-      citations: [
-        { kind: "asset", id: "AST-005", label: "Southeast Asia Consumer Fund" },
-        { kind: "asset", id: "AST-003", label: "BluePeak Semiconductors" },
-        { kind: "alert", id: "al-2", label: "Semiconductor supply — Asia" },
-      ],
-    };
-  }
-  if (lower.includes("quarter") || lower.includes("review")) {
-    return {
-      id: crypto.randomUUID(),
-      role: "assistant",
-      content:
-        "This quarter, prioritize: (1) Gulf weather overlap on logistics + multifamily, (2) EU AIFMD marketing draft impact on Southeast Asia Consumer Fund LP pipeline, (3) concentration check on BluePeak vs IPS caps. I can generate a one-page brief for your investment committee.",
-      citations: [
-        { kind: "asset", id: "AST-005", label: "Southeast Asia Consumer Fund" },
-        { kind: "alert", id: "al-3", label: "EU fund marketing rule proposal" },
-      ],
-    };
-  }
-  if (lower.includes("liquidity")) {
-    return {
-      id: crypto.randomUUID(),
-      role: "assistant",
-      content:
-        "T+2 liquidity sleeves (NorthBridge Treasury Ladder + muni basket + listed REIT) are material versus policy minimums in the mock file. Locked PE and illiquid real assets dominate the long tail; nearest actionable windows are T+90 on select RE. No breach flags in the current ladder view.",
-      citations: [
-        { kind: "asset", id: "AST-006", label: "NorthBridge Treasury Ladder" },
-        { kind: "asset", id: "AST-005", label: "Southeast Asia Consumer Fund" },
-      ],
-    };
-  }
-  return {
-    id: crypto.randomUUID(),
-    role: "assistant",
-    content:
-      "I can connect that question to specific line items once you name a region, sector, or risk channel. Try asking about Gulf weather, Asia supply chains, regulatory drafts, or liquidity — or reference any position from Portfolio.",
-    citations: [
-      { kind: "asset", id: "AST-001", label: "Gulf Coast Logistics Park" },
-      { kind: "alert", id: "rf-1", label: "Tropical system — Gulf" },
-    ],
-  };
-}
-
-export function CopilotView() {
-  const [messages, setMessages] = useState<Message[]>(seed);
-  const [input, setInput] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
+
+  const displayMessages: CopilotAgentMessage[] = useMemo(() => {
+    if (agent.messages.length > 0) {
+      return agent.messages;
+    }
+    return [
+      {
+        id: "welcome",
+        role: "assistant",
+        content: agent.configured ? WELCOME_CONFIGURED : WELCOME_UNCONFIGURED,
+      },
+    ];
+  }, [agent.messages, agent.configured]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+  }, [displayMessages, agent.loading]);
 
   function send(text?: string) {
-    const t = (text ?? input).trim();
-    if (!t) return;
-    setInput("");
-    setMessages((m) => [
-      ...m,
-      { id: crypto.randomUUID(), role: "user", content: t },
-    ]);
-    setTimeout(() => {
-      setMessages((m) => [...m, mockReply(t)]);
-    }, 400);
+    const t = (text ?? "").trim();
+    if (!t || agent.loading) return;
+    void agent.sendMessage(t);
   }
+
+  const inputRef = useRef<HTMLInputElement>(null);
 
   return (
     <div className="mx-auto flex max-w-[900px] flex-col gap-4">
+      {agent.error ? (
+        <p className="rounded-lg border border-risk-high/30 bg-risk-high/10 px-3 py-2 text-sm text-risk-high/95">
+          {agent.error}
+        </p>
+      ) : null}
+      {!agent.foundryReady ? (
+        <p className="rounded-lg border border-border/60 bg-muted/20 px-3 py-2 text-xs text-muted-foreground">
+          Connect Foundry (environment variables + sign in) to use the live agent.
+        </p>
+      ) : null}
+
       <PremiumCard className="border-accent/15 bg-gradient-to-br from-card via-card to-copilot-tint/5">
         <CardContent className="flex flex-wrap gap-2 p-4">
           <span className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
@@ -136,6 +76,7 @@ export function CopilotView() {
               type="button"
               variant="outline"
               size="sm"
+              disabled={!agent.configured || !agent.foundryReady || agent.loading}
               className="h-8 rounded-full border-border/80 bg-muted/10 text-xs font-normal hover:bg-muted/30"
               onClick={() => send(p)}
             >
@@ -147,10 +88,31 @@ export function CopilotView() {
 
       <PremiumCard className="flex min-h-[560px] flex-col">
         <CardContent className="flex flex-1 flex-col p-0">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/50 px-4 py-3">
+            <span className="text-xs font-medium text-muted-foreground">Conversation</span>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="h-8 gap-1.5 text-xs"
+              onClick={() => agent.resetSession()}
+              disabled={
+                !agent.configured ||
+                !agent.foundryReady ||
+                (agent.messages.length === 0 &&
+                  !agent.sessionRid &&
+                  !agent.loading &&
+                  !agent.error)
+              }
+            >
+              <MessageSquarePlus className="h-3.5 w-3.5" />
+              New chat
+            </Button>
+          </div>
           <ScrollArea className="min-h-[440px] flex-1 px-4 py-4">
             <div className="space-y-4">
               <AnimatePresence initial={false}>
-                {messages.map((msg) => (
+                {displayMessages.map((msg) => (
                   <motion.div
                     key={msg.id}
                     initial={{ opacity: 0, y: 8 }}
@@ -174,38 +136,16 @@ export function CopilotView() {
                           Vantage Copilot
                         </div>
                       )}
-                      <p>{msg.content}</p>
-                      {msg.citations && msg.citations.length > 0 && (
-                        <div className="mt-3 border-t border-border/60 pt-3">
-                          <p className="mb-2 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-                            Referenced in your book
-                          </p>
-                          <div className="flex flex-col gap-2">
-                            {msg.citations.map((c) => (
-                              <Link
-                                key={c.id + c.kind}
-                                href={
-                                  c.kind === "asset"
-                                    ? `/portfolio/${c.id}`
-                                    : "/risk"
-                                }
-                                className="flex items-center gap-2 rounded-md border border-border/50 bg-card/50 px-2 py-2 text-xs transition-colors hover:border-primary/30 hover:bg-muted/20"
-                              >
-                                {c.kind === "asset" ? (
-                                  <FileText className="h-3.5 w-3.5 shrink-0 text-primary" />
-                                ) : (
-                                  <Bell className="h-3.5 w-3.5 shrink-0 text-risk-medium" />
-                                )}
-                                <span className="text-foreground">{c.label}</span>
-                              </Link>
-                            ))}
-                          </div>
-                        </div>
-                      )}
+                      <div className="whitespace-pre-wrap">{msg.content}</div>
                     </div>
                   </motion.div>
                 ))}
               </AnimatePresence>
+              {agent.loading ? (
+                <div className="flex justify-start text-xs text-muted-foreground">
+                  Thinking…
+                </div>
+              ) : null}
               <div ref={bottomRef} />
             </div>
           </ScrollArea>
@@ -214,21 +154,31 @@ export function CopilotView() {
               className="flex gap-2"
               onSubmit={(e) => {
                 e.preventDefault();
-                send();
+                const v = inputRef.current?.value ?? "";
+                send(v);
+                if (inputRef.current) inputRef.current.value = "";
               }}
             >
               <Input
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
+                ref={inputRef}
+                name="copilot-input"
                 placeholder="Ask about exposures, regions, or what to review…"
+                disabled={!agent.configured || !agent.foundryReady || agent.loading}
                 className="h-11 border-border/80 bg-muted/20"
               />
-              <Button type="submit" size="icon" className="h-11 w-11 shrink-0">
+              <Button
+                type="submit"
+                size="icon"
+                className="h-11 w-11 shrink-0"
+                disabled={!agent.configured || !agent.foundryReady || agent.loading}
+              >
                 <Send className="h-4 w-4" />
               </Button>
             </form>
             <p className="mt-2 text-center text-[11px] text-muted-foreground">
-              Mock responses only · No data leaves your browser
+              {agent.configured && agent.foundryReady
+                ? "Powered by Palantir AIP Agents · use New chat for a fresh session"
+                : "Configure agent RID and Foundry to enable live responses"}
             </p>
           </div>
         </CardContent>

@@ -1,0 +1,4 @@
+geoSignalId,assetId,country,lookbackWindow,gdeltTheme,eventClass,eventCount,avgTone,mentionCount,severityScore,summary,sourceProvider,sourceUrl
+GP-001,AST-003,Taiwan,24h,TAX_WORLDLANGUAGES,Tension / Supply Chain,18,-2.7,244,82,Elevated geopolitical event activity relevant to Taiwan semiconductor exposure.,GDELT,https://www.gdeltproject.org/data.html
+GP-002,AST-005,Indonesia,24h,ELECTION,Election / Policy,11,-1.4,93,57,Moderate election and policy volatility across Southeast Asia consumer markets.,GDELT,https://www.gdeltproject.org/data.html
+GP-003,AST-010,Japan,24h,ECON_STABILITY,Power / Policy,7,-0.8,61,44,Policy and power-market headlines relevant to Japan infrastructure returns.,GDELT,https://www.gdeltproject.org/data.html

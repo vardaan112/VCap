@@ -50,6 +50,132 @@ export type NormalizedSuggestedAction = {
   sourceType: string;
 };
 
+/** Unified action row for ontology recommendations, AIP `buildSuggestedActions`, or derived attention. */
+export type ActionItemOrigin = "recommendation" | "generated" | "derived";
+
+export type MergedActionItem = {
+  id: string;
+  assetId: string;
+  assetName: string;
+  title: string;
+  actionText: string;
+  priority: string;
+  rationale: string;
+  sourceType: string;
+  status: string;
+  origin: ActionItemOrigin;
+};
+
+function maxRiskSeverity(a: RiskSeverity, b: RiskSeverity): RiskSeverity {
+  const r: Record<RiskSeverity, number> = { low: 0, medium: 1, high: 2 };
+  return r[a] >= r[b] ? a : b;
+}
+
+/** Highest severity across linked alerts (for derived “attention” actions). */
+export function maxSeverityFromAlerts(alerts: Alerts.OsdkInstance[]): RiskSeverity {
+  let s: RiskSeverity = "low";
+  for (const al of normalizeFoundryLinkedList<Alerts.OsdkInstance>(alerts)) {
+    s = maxRiskSeverity(s, mapSeverity(al.severity));
+  }
+  return s;
+}
+
+/**
+ * Treat empty/missing status as open; common closed states filtered out.
+ */
+export function isRecommendationOpen(r: Recommendations.OsdkInstance): boolean {
+  const raw = r.status?.trim().toLowerCase() ?? "";
+  if (!raw) return true;
+  return !["closed", "complete", "completed", "done", "resolved", "dismissed", "cancelled"].includes(
+    raw
+  );
+}
+
+export function mergedActionItemToNormalized(m: MergedActionItem): NormalizedSuggestedAction {
+  const sourceType =
+    m.origin === "recommendation"
+      ? "ontology"
+      : m.origin === "derived"
+        ? "derived"
+        : m.sourceType;
+  return {
+    id: m.id,
+    title: m.title,
+    actionText: m.actionText,
+    priority: m.priority,
+    rationale: m.rationale,
+    sourceType,
+  };
+}
+
+/**
+ * Prefer open ontology recommendations, else AIP `buildSuggestedActions` output,
+ * else a single derived item when max alert severity is high.
+ */
+export function buildMergedActionItemsForAsset(input: {
+  assetId: string;
+  assetName: string;
+  recommendations: Recommendations.OsdkInstance[];
+  aipRaw: unknown;
+  alerts: Alerts.OsdkInstance[];
+}): MergedActionItem[] {
+  const { assetId, assetName, recommendations, aipRaw, alerts } = input;
+  const recs = normalizeFoundryLinkedList<Recommendations.OsdkInstance>(recommendations);
+  const openRecs = recs.filter(isRecommendationOpen);
+
+  if (openRecs.length > 0) {
+    return openRecs.map((r) => ({
+      id: r.recommendationId,
+      assetId,
+      assetName,
+      title: r.title ?? "Recommendation",
+      actionText: r.actionText ?? "",
+      priority: r.priority ?? "—",
+      rationale: "",
+      sourceType: "ontology",
+      status: r.status?.trim() || "open",
+      origin: "recommendation",
+    }));
+  }
+
+  const fromAip = normalizeSuggestedActionsOutput(aipRaw, assetId);
+  if (fromAip.length > 0) {
+    return fromAip.map((a) => ({
+      id: a.id,
+      assetId,
+      assetName,
+      title: a.title,
+      actionText: a.actionText,
+      priority: a.priority,
+      rationale: a.rationale,
+      sourceType: a.sourceType,
+      status: "proposed",
+      origin: "generated" as const,
+    }));
+  }
+
+  if (maxSeverityFromAlerts(alerts) === "high") {
+    return [
+      {
+        id: `derived-attention-${assetId}`,
+        assetId,
+        assetName,
+        title: "Review elevated exposure",
+        actionText:
+          "Review this position and linked alerts given current high-severity signals on the asset.",
+        priority: "high",
+        rationale:
+          "No open recommendation or generated action on file; attention driven by linked alert severity.",
+        sourceType: "risk-derived",
+        status: "attention",
+        origin: "derived",
+      },
+    ];
+  }
+
+  return [];
+}
+
 export type AssetRiskRadarBundle = {
   chartData: RiskRadarPoint[];
   headline: string | null;
@@ -675,14 +801,17 @@ export async function executeSuggestedActions(
 export function mergeSuggestedActionsForUi(
   recommendations: Recommendations.OsdkInstance[],
   aipRaw: unknown,
-  assetId: string
+  assetId: string,
+  options?: { assetName?: string; alerts?: Alerts.OsdkInstance[] }
 ): NormalizedSuggestedAction[] {
-  const recs = normalizeFoundryLinkedList<Recommendations.OsdkInstance>(
-    recommendations
-  );
-  const fromOntology = recs.map(recommendationToNormalized);
-  if (fromOntology.length > 0) return fromOntology;
-  return normalizeSuggestedActionsOutput(aipRaw, assetId);
+  const items = buildMergedActionItemsForAsset({
+    assetId,
+    assetName: options?.assetName ?? "",
+    recommendations,
+    aipRaw,
+    alerts: options?.alerts ?? [],
+  });
+  return items.map(mergedActionItemToNormalized);
 }
 
 export type OntologyDetailSlice = {

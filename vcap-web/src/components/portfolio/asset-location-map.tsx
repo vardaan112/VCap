@@ -1,5 +1,6 @@
 "use client";
 
+import "./asset-location-map.css";
 import dynamic from "next/dynamic";
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import type { NormalizedLocationContext } from "@/lib/foundry/location-context";

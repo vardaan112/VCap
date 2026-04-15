@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Bell, Search, Command } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -15,8 +16,26 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Menu } from "lucide-react";
+import { signOutFromFoundry } from "@/lib/foundry/auth";
+import { resetFoundryClient } from "@/lib/foundry/client";
+import { isFoundryConfigured } from "@/lib/foundry/config";
 
 export function TopNav({ title }: { title: string }) {
+  const [signingOut, setSigningOut] = useState(false);
+
+  async function handleSignOutFoundry() {
+    if (!isFoundryConfigured() || signingOut) return;
+    setSigningOut(true);
+    try {
+      await signOutFromFoundry();
+    } catch (e) {
+      console.error("[Foundry] sign out failed", e);
+    } finally {
+      resetFoundryClient();
+      window.location.assign("/dashboard");
+    }
+  }
+
   return (
     <header className="sticky top-0 z-40 flex h-16 items-center gap-4 border-b border-border/80 bg-background/80 px-4 backdrop-blur-md md:px-8">
       <Sheet>
@@ -71,13 +90,23 @@ export function TopNav({ title }: { title: string }) {
               </span>
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-48">
+          <DropdownMenuContent align="end" className="w-56">
             <DropdownMenuLabel>Session</DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>Profile</DropdownMenuItem>
-            <DropdownMenuItem>Preferences</DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem>Sign out</DropdownMenuItem>
+            <DropdownMenuItem disabled>Profile</DropdownMenuItem>
+            <DropdownMenuItem disabled>Preferences</DropdownMenuItem>
+            {isFoundryConfigured() ? (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  disabled={signingOut}
+                  className="cursor-pointer text-foreground focus:text-foreground"
+                  onClick={() => void handleSignOutFoundry()}
+                >
+                  {signingOut ? "Signing out…" : "Sign out of Foundry"}
+                </DropdownMenuItem>
+              </>
+            ) : null}
           </DropdownMenuContent>
         </DropdownMenu>
       </div>

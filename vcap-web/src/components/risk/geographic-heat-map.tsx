@@ -3,6 +3,7 @@
 import { useId, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { GeographicHotspot, HeatIntensity } from "@/lib/geographic-heat-map";
+import { riskBandBloomColorsFromHeatIntensity } from "@/lib/risk-visual";
 import { cn } from "@/lib/utils";
 
 const VIEW_W = 1000;
@@ -24,34 +25,29 @@ function bloomScale(intensity: HeatIntensity, assetCount: number): number {
   return m * tier;
 }
 
-function hotspotColors(intensity: HeatIntensity): {
-  bloom: string;
-  mid: string;
-  core: string;
-  ring: string;
-} {
+function hotspotColors(intensity: HeatIntensity) {
+  return riskBandBloomColorsFromHeatIntensity(intensity);
+}
+
+function chipTone(intensity: HeatIntensity): string {
   switch (intensity) {
     case "high":
-      return {
-        bloom: "hsla(178, 72%, 48%, 0.38)",
-        mid: "hsla(186, 65%, 52%, 0.32)",
-        core: "hsla(190, 85%, 72%, 0.95)",
-        ring: "hsla(188, 70%, 58%, 0.55)",
-      };
+      return "border-red-500/30 bg-red-950/60 text-red-50/95 shadow-[0_0_20px_-6px_hsl(0_70%_45%/0.45)]";
     case "medium":
-      return {
-        bloom: "hsla(195, 58%, 46%, 0.28)",
-        mid: "hsla(200, 52%, 48%, 0.24)",
-        core: "hsla(198, 62%, 68%, 0.88)",
-        ring: "hsla(198, 48%, 52%, 0.42)",
-      };
+      return "border-amber-500/30 bg-amber-950/55 text-amber-50/95 shadow-[0_0_20px_-6px_hsl(38_80%_45%/0.35)]";
     default:
-      return {
-        bloom: "hsla(205, 45%, 42%, 0.2)",
-        mid: "hsla(208, 42%, 44%, 0.18)",
-        core: "hsla(210, 48%, 62%, 0.75)",
-        ring: "hsla(210, 38%, 48%, 0.35)",
-      };
+      return "border-emerald-500/28 bg-emerald-950/55 text-emerald-50/95 shadow-[0_0_18px_-6px_hsl(152_55%_38%/0.32)]";
+  }
+}
+
+function tooltipAccent(intensity: HeatIntensity): string {
+  switch (intensity) {
+    case "high":
+      return "border-red-500/35";
+    case "medium":
+      return "border-amber-500/35";
+    default:
+      return "border-emerald-500/35";
   }
 }
 
@@ -102,17 +98,17 @@ export function GeographicHeatMap({ hotspots, loading, source }: Props) {
   if (loading) {
     return (
       <div
-        className="relative h-[min(22rem,48vh)] min-h-[280px] w-full overflow-hidden rounded-2xl border border-cyan-950/40 bg-[#03060c] shadow-[inset_0_1px_0_hsl(185_40%_52%_/_0.06),0_20px_50px_-18px_rgba(0,0,0,0.55)]"
+        className="relative h-[min(22rem,48vh)] min-h-[280px] w-full overflow-hidden rounded-2xl border border-border/55 bg-[#03060c] shadow-[inset_0_1px_0_hsl(220_12%_100%_/_0.04),0_20px_50px_-18px_rgba(0,0,0,0.55)]"
         role="status"
         aria-busy="true"
         aria-label="Loading geographic risk surface"
       >
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_38%,hsl(195_35%_18%/0.35),transparent_62%)]" />
-        <div className="absolute inset-0 opacity-[0.14] map-placeholder-grid" />
-        <div className="geo-heat-surface-shimmer absolute inset-0 bg-gradient-to-r from-transparent via-cyan-400/[0.04] to-transparent opacity-60" />
+        <div className="absolute inset-0 opacity-[0.08] map-placeholder-grid" />
+        <div className="geo-heat-surface-shimmer absolute inset-0 bg-gradient-to-r from-transparent via-white/[0.03] to-transparent opacity-60" />
         <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-3">
-          <div className="h-2 w-40 animate-pulse rounded-full bg-cyan-950/80" />
-          <div className="h-2 w-24 animate-pulse rounded-full bg-cyan-950/60" />
+          <div className="h-2 w-40 animate-pulse rounded-full bg-muted/80" />
+          <div className="h-2 w-24 animate-pulse rounded-full bg-muted/60" />
         </div>
       </div>
     );
@@ -120,14 +116,14 @@ export function GeographicHeatMap({ hotspots, loading, source }: Props) {
 
   return (
     <div
-      className="group/surface relative h-[min(22rem,48vh)] min-h-[280px] w-full overflow-hidden rounded-2xl border border-cyan-950/45 bg-[#02050a] shadow-[inset_0_1px_0_hsl(185_42%_52%_/_0.07),0_24px_56px_-20px_rgba(0,0,0,0.6)] ring-1 ring-white/[0.04]"
+      className="group/surface relative h-[min(22rem,48vh)] min-h-[280px] w-full overflow-hidden rounded-2xl border border-border/60 bg-[#02050a] shadow-[inset_0_1px_0_hsl(220_12%_100%_/_0.04),0_24px_56px_-20px_rgba(0,0,0,0.6)] ring-1 ring-white/[0.04]"
       role="img"
       aria-label="Geographic risk concentration map"
     >
       {/* Ambient depth */}
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_95%_70%_at_50%_42%,hsl(195_32%_14%/0.5),transparent_68%)]" />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#050c14]/90 via-transparent to-[#020408]/95" />
-      <div className="geo-heat-surface-shimmer pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-cyan-300/[0.045] to-transparent opacity-70" />
+      <div className="geo-heat-surface-shimmer pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-white/[0.035] to-transparent opacity-70" />
 
       <svg
         className="relative z-[1] h-full w-full select-none"
@@ -164,8 +160,8 @@ export function GeographicHeatMap({ hotspots, loading, source }: Props) {
 
         <rect width={VIEW_W} height={VIEW_H} fill={`url(#${baseId}-ocean)`} />
 
-        {/* Datum grid — institutional chart feel */}
-        <g opacity={0.085} stroke="hsl(190 35% 52%)" strokeWidth={0.6}>
+        {/* Datum grid — subtle, behind hotspots */}
+        <g opacity={0.045} stroke="hsl(220 10% 42%)" strokeWidth={0.55}>
           {[-150, -90, -30, 30, 90, 150].map((lon) => {
             const x = ((lon + 180) / 360) * VIEW_W;
             return <line key={`m${lon}`} x1={x} y1={0} x2={x} y2={VIEW_H} />;
@@ -177,7 +173,7 @@ export function GeographicHeatMap({ hotspots, loading, source }: Props) {
         </g>
 
         {/* Soft parallels */}
-        <g opacity={0.05} stroke="hsl(195 30% 55%)" strokeWidth={0.45}>
+        <g opacity={0.035} stroke="hsl(220 8% 38%)" strokeWidth={0.4}>
           <line x1={0} y1={VIEW_H * 0.35} x2={VIEW_W} y2={VIEW_H * 0.35} />
           <line x1={0} y1={VIEW_H * 0.65} x2={VIEW_W} y2={VIEW_H * 0.65} />
         </g>
@@ -231,10 +227,10 @@ export function GeographicHeatMap({ hotspots, loading, source }: Props) {
 
       {/* Integrated annotation strip */}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-[2] flex justify-between gap-3 bg-gradient-to-b from-[#030810]/95 via-[#030810]/40 to-transparent px-4 pb-10 pt-3">
-        <p className="max-w-[min(100%,28rem)] text-[10px] font-medium uppercase tracking-[0.16em] text-cyan-100/75">
+        <p className="max-w-[min(100%,28rem)] text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground/90">
           Active regions
         </p>
-        <span className="rounded-full border border-cyan-500/20 bg-cyan-950/55 px-2.5 py-0.5 text-[9px] font-medium uppercase tracking-[0.14em] text-cyan-100/85 backdrop-blur-sm">
+        <span className="rounded-full border border-border/50 bg-card/80 px-2.5 py-0.5 text-[9px] font-medium uppercase tracking-[0.14em] text-foreground/85 backdrop-blur-sm">
           {sourceCopy}
         </span>
       </div>
@@ -244,7 +240,10 @@ export function GeographicHeatMap({ hotspots, loading, source }: Props) {
         {sorted.slice(0, 7).map((h) => (
           <span
             key={`chip-${h.id}`}
-            className="rounded-full border border-cyan-400/15 bg-[#041018]/85 px-2.5 py-1 text-[10px] font-medium tracking-wide text-cyan-50/90 shadow-[0_0_24px_-8px_hsl(185_60%_45%/0.35)] backdrop-blur-md"
+            className={cn(
+              "rounded-full border px-2.5 py-1 text-[10px] font-medium tracking-wide backdrop-blur-md",
+              chipTone(h.intensity)
+            )}
           >
             {h.label}
           </span>
@@ -252,7 +251,7 @@ export function GeographicHeatMap({ hotspots, loading, source }: Props) {
       </div>
 
       {/* Legend */}
-      <div className="pointer-events-none absolute bottom-0 left-0 right-0 z-[3] border-t border-cyan-950/50 bg-gradient-to-t from-[#02050a] via-[#02050a]/98 to-transparent px-4 pb-3 pt-6">
+      <div className="pointer-events-none absolute bottom-0 left-0 right-0 z-[3] border-t border-border/45 bg-gradient-to-t from-[#02050a] via-[#02050a]/98 to-transparent px-4 pb-3 pt-6">
         <div className="flex flex-col gap-2.5 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-1.5">
             <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground/90">
@@ -270,20 +269,20 @@ export function GeographicHeatMap({ hotspots, loading, source }: Props) {
                 return (
                   <div key={tier} className="flex items-center gap-2">
                     <span
-                      className="h-2 w-10 rounded-full shadow-[0_0_16px_-2px_hsl(185_55%_48%/0.35)]"
+                      className="h-2 w-10 rounded-full shadow-[0_0_14px_-2px_rgba(0,0,0,0.45)]"
                       style={{
                         background: `linear-gradient(90deg, ${col.bloom}, ${col.mid}, ${col.core})`,
                       }}
                     />
-                    <span className="text-[11px] text-cyan-100/80">{label}</span>
+                    <span className="text-[11px] text-foreground/85">{label}</span>
                   </div>
                 );
               })}
             </div>
           </div>
           <p className="max-w-md text-right text-[10px] leading-relaxed text-muted-foreground/85">
-            Cool-toned surface shows where portfolio-linked alerts cluster by geography. Brighter cores
-            indicate higher aggregated severity.
+            Hotspot color follows severity: green (low), amber (medium), red (high), aligned with the
+            location map.
           </p>
         </div>
       </div>
@@ -295,7 +294,10 @@ export function GeographicHeatMap({ hotspots, loading, source }: Props) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 4 }}
             transition={{ duration: 0.15 }}
-            className="pointer-events-none absolute z-[4] max-w-[min(100%,17rem)] rounded-xl border border-cyan-500/25 bg-[#050c14]/95 px-3 py-2.5 text-left shadow-[0_16px_40px_-12px_rgba(0,0,0,0.75)] backdrop-blur-md"
+            className={cn(
+              "pointer-events-none absolute z-[4] max-w-[min(100%,17rem)] rounded-xl border bg-[#050c14]/95 px-3 py-2.5 text-left shadow-[0_16px_40px_-12px_rgba(0,0,0,0.75)] backdrop-blur-md",
+              hovered ? tooltipAccent(hovered.intensity) : ""
+            )}
             style={
               tooltipPos
                 ? {
@@ -306,8 +308,8 @@ export function GeographicHeatMap({ hotspots, loading, source }: Props) {
                 : undefined
             }
           >
-            <p className="text-xs font-semibold tracking-tight text-cyan-50">{hovered.label}</p>
-            <p className="mt-0.5 text-[10px] text-cyan-200/70">{CATEGORY_LABEL[hovered.category]}</p>
+            <p className="text-xs font-semibold tracking-tight text-foreground">{hovered.label}</p>
+            <p className="mt-0.5 text-[10px] text-muted-foreground">{CATEGORY_LABEL[hovered.category]}</p>
             <p className="mt-2 text-[11px] leading-snug text-muted-foreground">{hovered.summary}</p>
             <div className="mt-2 flex flex-wrap items-center gap-2 border-t border-border/40 pt-2 text-[9px] font-medium uppercase tracking-[0.12em] text-muted-foreground/90">
               <span>{hovered.intensity} intensity</span>

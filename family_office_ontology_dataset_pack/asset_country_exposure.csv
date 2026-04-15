@@ -1,0 +1,11 @@
+assetExposureId,assetId,country,exposureType,exposurePercent
+AX-001,AST-003,Taiwan,Manufacturing,70
+AX-002,AST-003,China,Demand,15
+AX-003,AST-003,USA,Revenue,15
+AX-004,AST-005,Singapore,Fund Domicile,20
+AX-005,AST-005,Indonesia,Portfolio Revenue,25
+AX-006,AST-005,Vietnam,Portfolio Revenue,20
+AX-007,AST-005,Thailand,Portfolio Revenue,15
+AX-008,AST-010,Japan,Operations,100
+AX-009,AST-011,United Kingdom,Fund Base,100
+AX-010,AST-009,USA,Issuer Geography,100

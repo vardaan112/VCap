@@ -8,6 +8,7 @@ import { useAssetRiskContext } from "@/hooks/useAssetRiskContext";
 import type {
   FoundryRecommendationVM,
   FoundrySignalRow,
+  MergedActionItem,
   NormalizedSuggestedAction,
 } from "@/lib/foundry/risk-context";
 
@@ -33,6 +34,8 @@ export interface UseAssetDetailState {
   locationNote: string | null;
   alertsTimeline: AssetTimelineItem[];
   recommendations: FoundryRecommendationVM[];
+  mergedActionItems: MergedActionItem[];
+  requiresAction: boolean;
   /** Ontology + `buildSuggestedActions` merged for the Suggested actions card */
   suggestedActions: NormalizedSuggestedAction[];
   weatherSignals: FoundrySignalRow[];
@@ -84,6 +87,8 @@ const emptyDetail: Omit<UseAssetDetailState, "refetch"> = {
   locationNote: null,
   alertsTimeline: [],
   recommendations: [],
+  mergedActionItems: [],
+  requiresAction: false,
   suggestedActions: [],
   weatherSignals: [],
   climateRisks: [],
@@ -159,6 +164,8 @@ export function useAssetDetail(assetId: string): UseAssetDetailState {
       locationNote: o.locationNote,
       alertsTimeline: o.alertsTimeline,
       recommendations: o.recommendationsVm,
+      mergedActionItems: ctx.mergedActionItems,
+      requiresAction: ctx.requiresAction,
       suggestedActions: ctx.suggestedActions,
       weatherSignals: o.weatherSignals,
       climateRisks: o.climateRisks,
